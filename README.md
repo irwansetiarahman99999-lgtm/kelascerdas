@@ -1,0 +1,45 @@
+![Logo KelasCerdas](logo-kelascerdas.png)
+
+# KelasCerdas Online
+
+**Belajar · Berlatih · Bertumbuh**  
+Untuk guru dan siswa SDN Barambai Kolam Kiri 5.  
+Pembuat: **Irwan Setia Rahman, S.Pd.** (dicantumkan pada halaman Tentang di panel guru).
+
+KelasCerdas adalah aplikasi kuis, tugas/PR, dan latihan Simulasi TKA dengan tema Midnight Professional. Antarmuka dirancang agar langkah kerja guru tetap sederhana.
+
+## Yang tersedia dalam paket ini
+
+- Panel guru menggunakan login Supabase.
+- Pengelolaan kelas dan siswa.
+- Editor kuis pilihan ganda A–D dengan kunci jawaban dan waktu per soal.
+- **Unggah soal melalui template Excel** (`Template_Soal_KelasCerdas.xlsx`) atau template CSV cadangan.
+- Pratinjau dan validasi sebelum soal dipindahkan ke editor. Soal baru benar-benar tersimpan setelah guru menekan **Simpan kuis online**.
+- Bank kuis untuk dipakai kembali.
+- Tugas/PR dan kuis kelas dengan kode serta tautan untuk siswa.
+- Mode Standar dan Simulasi TKA dipilih guru saat membuat aktivitas.
+- Halaman siswa responsif untuk HP, timer per soal, dan penilaian di database.
+- Hasil siswa di panel guru.
+- Halaman Tentang berada di bagian paling bawah panel guru.
+
+## Isi file
+
+- `index.html` — panel guru.
+- `student.html` — halaman peserta/siswa.
+- `about.html` — informasi aplikasi dan nama pembuat.
+- `config.js` — URL project dan publishable/anon key Supabase.
+- `supabase.sql` — tabel, aturan keamanan, dan fungsi database.
+- `Template_Soal_KelasCerdas.xlsx` — template utama soal.
+- `Template_Soal_KelasCerdas.csv` — template alternatif jika pembaca Excel tidak bisa dimuat.
+- `logo-kelascerdas.png` dan `logo-icon.png` — logo terpilih.
+- `MULAI_DI_SINI.txt` — panduan langkah demi langkah.
+
+## Status
+
+Paket ini **belum otomatis online**. Agar hasil siswa dari HP tersimpan pada database dan bisa dibaca guru dari komputer, pengelola perlu menyiapkan project Supabase satu kali dan menerbitkan file statis ke GitHub Pages. Jangan menaruh data pribadi siswa atau kunci rahasia di repository publik.
+
+Layanan pembaca Excel (SheetJS) dan Supabase JS dimuat dari CDN saat situs online. Jika CDN Excel tidak tersedia, impor CSV tetap disediakan sebagai alternatif. GitHub Pages adalah hosting statis, bukan database.
+
+## Keamanan
+
+`config.js` boleh berisi Project URL dan **publishable key** Supabase (atau anon/public key lama). Jangan pernah menaruh `secret` atau `service_role` key di halaman web. Pastikan SQL dijalankan dan Row Level Security aktif sebelum dipakai oleh siswa. Baca langkah konfigurasi pada `MULAI_DI_SINI.txt`.
