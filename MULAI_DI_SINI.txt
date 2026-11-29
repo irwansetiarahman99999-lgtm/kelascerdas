@@ -1,0 +1,65 @@
+KELASCERDAS ONLINE — MULAI DI SINI
+==================================
+Aplikasi ini disiapkan untuk guru yang ingin membuat kuis/tugas, mengunggah soal dari template, dan menerima hasil dari HP siswa.
+
+PENTING
+- Paket belum otomatis diterbitkan ke internet. Ada konfigurasi awal satu kali: Supabase untuk data dan GitHub Pages untuk halaman web.
+- Jangan mengirim kata sandi Supabase/GitHub atau secret/service_role key kepada siapa pun.
+- Nama siswa dan nilai tidak boleh ditulis ke file situs publik.
+
+BAGIAN A — SIAPKAN DATABASE ONLINE (SUPABASE)
+1. Buka https://supabase.com dan buat project baru.
+2. Di project, buka SQL Editor > New query.
+3. Buka file supabase.sql dalam paket ini, salin seluruh isinya, tempel ke SQL Editor, lalu tekan Run.
+   Jika SQL pernah dijalankan dari versi sebelumnya, jalankan file terbaru ini lagi agar kolom Mata Pelajaran dan Kelas ditambahkan. Perubahan kolom memakai ALTER ... IF NOT EXISTS.
+4. Buat akun guru melalui Authentication / Users (buat akun dengan email dan kata sandi yang hanya diketahui guru/admin).
+5. Di Connect atau Settings > API Keys, salin Project URL dan **Publishable key**. Anon/public key lama juga bisa digunakan saat masih tersedia.
+6. Buka config.js memakai Notepad. Ganti nilai contoh:
+   supabaseUrl: 'https://PROJECT-ANDA.supabase.co'
+   supabaseAnonKey: 'TEMPEL_ANON_PUBLIC_KEY_DI_SINI'
+   lalu simpan. Gunakan hanya publishable/anon public key di halaman web.
+7. Jangan menaruh secret key atau service_role key ke config.js.
+
+BAGIAN B — TERBITKAN GRATIS DI GITHUB PAGES
+1. Buka https://github.com dan masuk atau buat akun.
+2. Buat repository baru bernama kelascerdas. Untuk GitHub Free, repository yang digunakan untuk Pages harus Public.
+3. Ekstrak ZIP paket ini. Buka folder KelasCerdas_GitHub.
+4. Unggah seluruh ISI folder itu ke root repository (bukan folder bertingkat lagi). Pastikan index.html, student.html, config.js, supabase.sql, logo, dan template berada langsung di root.
+5. Commit changes.
+6. Repository > Settings > Pages. Pilih Deploy from a branch, branch main, folder /(root), lalu Save.
+7. Tunggu sampai GitHub Pages menampilkan alamat situs. Bentuknya biasanya https://NAMA-AKUN.github.io/kelascerdas/.
+
+BAGIAN C — UJI SEBELUM DIBAGIKAN KE SISWA
+1. Buka alamat situs, lalu login di halaman Panel Guru memakai akun Supabase.
+2. Buat kelas, lalu tambahkan beberapa nama siswa (untuk uji coba, boleh gunakan data contoh terlebih dahulu).
+3. Masuk ke Buat Kuis. Unduh Template Excel atau Template CSV.
+4. Isi file template: satu baris untuk satu soal, jangan mengubah nama kolom. Untuk satu file, gunakan satu mata pelajaran dan satu kelas target.
+5. Unggah kembali. Periksa pratinjau dan semua pesan validasi. Jika ada kesalahan, perbaiki file lalu unggah ulang.
+6. Tekan Gunakan soal ini, periksa editor, lalu tekan Simpan kuis online. Mengunggah file saja belum menyimpan kuis.
+7. Buka Tugas/PR, pilih kelas dan kuis, tetapkan Mode Standar atau Simulasi TKA, lalu buat tugas.
+8. Salin tautan/kode dari Panel Guru dan kirim ke WhatsApp kelas.
+9. Buka tautan di HP siswa lain, coba satu pengumpulan, lalu buka menu Hasil Siswa untuk memastikan nilai masuk.
+10. Uji juga tenggat, Mode Standar, dan Simulasi TKA sebelum dipakai seluruh kelas.
+
+PANDUAN TEMPLATE SOAL
+- Template Excel memiliki sheet pertama bernama “Template Soal”. Jangan menghapus baris judul.
+- Kolom wajib: Pertanyaan, minimal dua pilihan (A–B), dan Kunci Jawaban. Guru dapat memilih 2, 3, atau 4 pilihan; jangan melompati huruf pilihan.
+- Mata Pelajaran dan Kelas diisi konsisten untuk satu file. Nilai ini menjadi metadata bank kuis; kelas yang akan menerima tugas dipilih lagi saat membuat Tugas/PR.
+- Poin: bilangan bulat 1–100; jika kosong, aplikasi menggunakan 1 poin.
+- Waktu (detik): 15, 20, 30, 45, 60, 90, atau 120; jika kosong, aplikasi menggunakan 30 detik.
+- Tujuan Pembelajaran/indikator diisi untuk mengelompokkan capaian siswa.
+- Pembahasan bersifat opsional dan baru tampil sesudah siswa mengirim jawaban.
+- Setelah pengiriman berhasil, siswa melihat jawaban yang dipilih, kunci benar, poin yang diperoleh, Tujuan Pembelajaran, dan pembahasan.
+- Maksimal 100 soal per kuis. Aplikasi menolak file dengan baris tidak valid sampai file diperbaiki.
+- Jika pembaca file Excel dari CDN tidak tersedia, gunakan file Template_Soal_KelasCerdas.csv. CSV dapat dibuka dan diedit memakai Excel.
+
+MENU APLIKASI
+- Kelas & Siswa: tambah kelas dan nama siswa.
+- Buat Kuis: tulis soal langsung atau unggah template.
+- Bank Kuis Saya: gunakan kuis yang sudah disimpan untuk tugas lain.
+- Tugas / PR: tentukan kelas, mode, dan tenggat; bagikan tautan/kode.
+- Hasil Siswa: pantau nilai yang tersimpan di database.
+- Tentang aplikasi: ada pada bar paling bawah panel guru, mencantumkan Irwan Setia Rahman, S.Pd.
+
+CATATAN AKHIR
+GitHub Pages menerbitkan file HTML/CSS/JavaScript saja. Supabase menyimpan kelas, kuis, tugas, dan hasil. Aplikasi belum siap digunakan lintas perangkat sampai langkah A dan B selesai serta uji di Bagian C berhasil. Repo Public berarti kode sumber dapat dilihat orang; jangan simpan data anak atau rahasia di kode.
