@@ -43,10 +43,13 @@ BAGIAN C — UJI SEBELUM DIBAGIKAN KE SISWA
 
 PANDUAN TEMPLATE SOAL
 - Template Excel memiliki sheet pertama bernama “Template Soal”. Jangan menghapus baris judul.
-- Kolom wajib: Pertanyaan, Pilihan A, Pilihan B, Pilihan C, Pilihan D, dan Kunci Jawaban (A/B/C/D).
+- Kolom wajib: Pertanyaan, minimal dua pilihan (A–B), dan Kunci Jawaban. Guru dapat memilih 2, 3, atau 4 pilihan; jangan melompati huruf pilihan.
 - Mata Pelajaran dan Kelas diisi konsisten untuk satu file. Nilai ini menjadi metadata bank kuis; kelas yang akan menerima tugas dipilih lagi saat membuat Tugas/PR.
-- Waktu (detik) boleh dipilih 15, 20, 30, 45, 60, 90, atau 120. Jika dikosongkan, aplikasi menggunakan 30 detik.
-- Pembahasan bersifat opsional dan disimpan bersama data soal; pembahasan belum ditampilkan otomatis kepada siswa pada versi ini.
+- Poin: bilangan bulat 1–100; jika kosong, aplikasi menggunakan 1 poin.
+- Waktu (detik): 15, 20, 30, 45, 60, 90, atau 120; jika kosong, aplikasi menggunakan 30 detik.
+- Tujuan Pembelajaran/indikator diisi untuk mengelompokkan capaian siswa.
+- Pembahasan bersifat opsional dan baru tampil sesudah siswa mengirim jawaban.
+- Setelah pengiriman berhasil, siswa melihat jawaban yang dipilih, kunci benar, poin yang diperoleh, Tujuan Pembelajaran, dan pembahasan.
 - Maksimal 100 soal per kuis. Aplikasi menolak file dengan baris tidak valid sampai file diperbaiki.
 - Jika pembaca file Excel dari CDN tidak tersedia, gunakan file Template_Soal_KelasCerdas.csv. CSV dapat dibuka dan diedit memakai Excel.
 
