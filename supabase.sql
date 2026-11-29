@@ -222,3 +222,260 @@ revoke all on function public.get_public_activity(text) from public;
 revoke all on function public.submit_public_activity(text,text,jsonb,text) from public;
 grant execute on function public.get_public_activity(text) to anon, authenticated;
 grant execute on function public.submit_public_activity(text,text,jsonb,text) to anon, authenticated;
+
+
+-- ============================================================
+-- MIGRASI FITUR KUIS TERBARU (29 November 2026)
+-- Mendukung opsi 2-4, poin per soal, tujuan pembelajaran,
+-- hasil telaah sesudah kirim, dan izin RPC siswa yang terbatas.
+-- ============================================================
+
+create index if not exists students_owner_id_idx on public.students(owner_id);
+create index if not exists quizzes_owner_id_idx on public.quizzes(owner_id);
+create index if not exists assignments_class_id_idx on public.assignments(class_id);
+create index if not exists assignments_quiz_id_idx on public.assignments(quiz_id);
+
+drop index if exists public.assignments_code_idx;
+drop index if exists public.submissions_assignment_attempt_token_uidx;
+
+create or replace function public.get_public_activity(p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_a record;
+  v_public_questions jsonb;
+begin
+  select a.id, a.title, a.code, a.activity_type, a.display_mode,
+         a.instructions, a.due_at, c.name as class_name,
+         q.title as quiz_title, q.questions
+  into v_a
+  from public.assignments a
+  join public.classes c on c.id = a.class_id and c.owner_id = a.owner_id
+  join public.quizzes q on q.id = a.quiz_id and q.owner_id = a.owner_id
+  where upper(btrim(a.code)) = upper(btrim(coalesce(p_code, '')))
+    and a.is_active = true
+    and (a.due_at is null or a.due_at > now())
+  limit 1;
+
+  if not found then
+    raise exception 'Kode aktivitas tidak ditemukan, tidak aktif, atau sudah melewati tenggat.';
+  end if;
+  if jsonb_typeof(v_a.questions) is distinct from 'array'
+     or jsonb_array_length(v_a.questions) < 1 then
+    raise exception 'Soal pada kuis ini belum tersedia.';
+  end if;
+
+  select coalesce(jsonb_agg(
+    jsonb_build_object(
+      'text', x.question -> 'text',
+      'answers', x.question -> 'answers',
+      'seconds', coalesce(nullif(x.question ->> 'seconds', '')::integer, 30),
+      'points', coalesce(nullif(x.question ->> 'points', '')::integer, 1)
+    ) order by x.ordinality
+  ), '[]'::jsonb)
+  into v_public_questions
+  from jsonb_array_elements(v_a.questions) with ordinality as x(question, ordinality);
+
+  return jsonb_build_object(
+    'id', v_a.id, 'title', v_a.title, 'code', v_a.code,
+    'activity_type', v_a.activity_type, 'display_mode', v_a.display_mode,
+    'instructions', v_a.instructions, 'due_at', v_a.due_at,
+    'class_name', v_a.class_name, 'quiz_title', v_a.quiz_title,
+    'questions', v_public_questions
+  );
+end;
+$function$;
+
+create or replace function public.submit_public_activity(
+  p_code text,
+  p_student_name text,
+  p_answers jsonb,
+  p_attempt_token text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_a record;
+  v_score integer := 0;
+  v_total integer := 0;
+  v_question jsonb;
+  v_selected_text text;
+  v_correct_text text;
+  v_selected integer;
+  v_correct integer;
+  v_option_count integer;
+  v_points integer;
+  v_i integer;
+  v_submission_id uuid;
+  v_existing public.submissions%rowtype;
+  v_name text := btrim(coalesce(p_student_name, ''));
+  v_token text := btrim(coalesce(p_attempt_token, ''));
+  v_percent integer;
+  v_review jsonb := '[]'::jsonb;
+  v_is_correct boolean;
+begin
+  if length(v_name) < 1 or length(v_name) > 120 then
+    raise exception 'Masukkan nama siswa yang valid.';
+  end if;
+  if length(v_token) < 16 or length(v_token) > 100 then
+    raise exception 'Token percobaan tidak valid. Muat ulang halaman ulangan.';
+  end if;
+  if p_answers is null or jsonb_typeof(p_answers) is distinct from 'array' then
+    raise exception 'Format jawaban tidak valid.';
+  end if;
+
+  select a.id, a.owner_id, a.class_id, a.due_at, q.questions
+  into v_a
+  from public.assignments a
+  join public.classes c on c.id = a.class_id and c.owner_id = a.owner_id
+  join public.quizzes q on q.id = a.quiz_id and q.owner_id = a.owner_id
+  where upper(btrim(a.code)) = upper(btrim(coalesce(p_code, '')))
+    and a.is_active = true
+    and (a.due_at is null or a.due_at > now())
+  limit 1;
+
+  if not found then
+    raise exception 'Kode aktivitas tidak ditemukan, tidak aktif, atau sudah melewati tenggat.';
+  end if;
+  if jsonb_typeof(v_a.questions) is distinct from 'array'
+     or jsonb_array_length(v_a.questions) < 1 then
+    raise exception 'Data soal tidak valid atau belum tersedia.';
+  end if;
+
+  v_i := jsonb_array_length(v_a.questions);
+  if jsonb_array_length(p_answers) <> v_i then
+    raise exception 'Jumlah jawaban tidak sesuai dengan jumlah soal.';
+  end if;
+
+  -- Bila daftar siswa pada kelas telah diisi, nama harus sesuai dengan daftar.
+  if exists (
+    select 1 from public.students s
+    where s.owner_id = v_a.owner_id and s.class_id = v_a.class_id
+  ) then
+    select s.name into v_name
+    from public.students s
+    where s.owner_id = v_a.owner_id
+      and s.class_id = v_a.class_id
+      and lower(btrim(s.name)) = lower(v_name)
+    limit 1;
+    if not found then
+      raise exception 'Nama siswa tidak ditemukan pada daftar kelas untuk tugas ini.';
+    end if;
+  end if;
+
+  v_total := 0;
+  v_score := 0;
+  v_review := '[]'::jsonb;
+
+  for v_i in 0..(jsonb_array_length(v_a.questions) - 1) loop
+    v_question := v_a.questions -> v_i;
+
+    if jsonb_typeof(v_question) is distinct from 'object'
+       or jsonb_typeof(v_question -> 'answers') is distinct from 'array' then
+      raise exception 'Format soal nomor % tidak valid.', v_i + 1;
+    end if;
+
+    v_option_count := jsonb_array_length(v_question -> 'answers');
+    if v_option_count < 2 or v_option_count > 4 then
+      raise exception 'Soal nomor % harus memiliki 2, 3, atau 4 pilihan.', v_i + 1;
+    end if;
+
+    v_correct_text := v_question ->> 'correct';
+    if v_correct_text is null or v_correct_text !~ '^[0-9]+$' then
+      raise exception 'Kunci jawaban soal nomor % belum valid.', v_i + 1;
+    end if;
+    v_correct := v_correct_text::integer;
+    if v_correct < 0 or v_correct >= v_option_count then
+      raise exception 'Kunci jawaban soal nomor % tidak sesuai dengan jumlah pilihan.', v_i + 1;
+    end if;
+
+    v_points := coalesce(nullif(v_question ->> 'points', '')::integer, 1);
+    if v_points < 1 or v_points > 100 then
+      raise exception 'Poin soal nomor % harus bilangan bulat 1 sampai 100.', v_i + 1;
+    end if;
+    v_total := v_total + v_points;
+
+    v_selected_text := p_answers ->> v_i;
+    v_is_correct := false;
+    v_selected := -1;
+
+    if v_selected_text is not null and v_selected_text <> '-1' then
+      if v_selected_text !~ '^[0-9]+$' then
+        raise exception 'Jawaban soal nomor % tidak valid.', v_i + 1;
+      end if;
+      v_selected := v_selected_text::integer;
+      if v_selected < 0 or v_selected >= v_option_count then
+        raise exception 'Pilihan jawaban soal nomor % tidak tersedia.', v_i + 1;
+      end if;
+      v_is_correct := (v_selected = v_correct);
+      if v_is_correct then v_score := v_score + v_points; end if;
+    end if;
+
+    v_review := v_review || jsonb_build_array(
+      jsonb_build_object(
+        'number', v_i + 1,
+        'text', coalesce(v_question ->> 'text', ''),
+        'selected', v_selected,
+        'correct', v_correct,
+        'is_correct', v_is_correct,
+        'points', v_points,
+        'earned', case when v_is_correct then v_points else 0 end,
+        'explanation', coalesce(v_question ->> 'explanation', ''),
+        'learning_target', coalesce(v_question ->> 'learning_target', '')
+      )
+    );
+  end loop;
+
+  v_percent := round(v_score::numeric * 100 / greatest(v_total, 1))::integer;
+
+  insert into public.submissions(
+    assignment_id, student_name, answers, score, total, percent, attempt_token
+  )
+  values(v_a.id, v_name, p_answers, v_score, v_total, v_percent, v_token)
+  on conflict (assignment_id, attempt_token) do nothing
+  returning id into v_submission_id;
+
+  if v_submission_id is null then
+    select * into v_existing
+    from public.submissions s
+    where s.assignment_id = v_a.id and s.attempt_token = v_token
+    limit 1;
+
+    if not found then
+      raise exception 'Pengumpulan belum dapat dipastikan. Silakan periksa riwayat ulangan.';
+    end if;
+    if lower(btrim(v_existing.student_name)) <> lower(btrim(v_name)) then
+      raise exception 'Token percobaan sudah digunakan.';
+    end if;
+    if v_existing.answers is distinct from p_answers then
+      raise exception 'Token percobaan ini sudah digunakan untuk jawaban yang berbeda.';
+    end if;
+
+    return jsonb_build_object(
+      'saved', true, 'duplicate', true,
+      'score', v_existing.score, 'total', v_existing.total,
+      'percent', v_existing.percent, 'finished_at', v_existing.finished_at,
+      'review', v_review
+    );
+  end if;
+
+  return jsonb_build_object(
+    'saved', true, 'duplicate', false,
+    'score', v_score, 'total', v_total,
+    'percent', v_percent, 'finished_at', now(),
+    'review', v_review
+  );
+end;
+$function$;
+
+-- Hanya peran anon yang diperlukan untuk RPC siswa.
+revoke all on function public.get_public_activity(text) from public, authenticated;
+revoke all on function public.submit_public_activity(text, text, jsonb, text) from public, authenticated;
+grant execute on function public.get_public_activity(text) to anon;
+grant execute on function public.submit_public_activity(text, text, jsonb, text) to anon;
