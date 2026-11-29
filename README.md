@@ -12,13 +12,14 @@ KelasCerdas adalah aplikasi kuis, tugas/PR, dan latihan Simulasi TKA dengan tema
 
 - Panel guru menggunakan login Supabase.
 - Pengelolaan kelas dan siswa.
-- Editor kuis pilihan ganda A–D dengan kunci jawaban dan waktu per soal.
+- Editor kuis dengan 2, 3, atau 4 pilihan per soal, poin, Tujuan Pembelajaran/indikator, timer, dan pembahasan.
 - **Unggah soal melalui template Excel** (`Template_Soal_KelasCerdas.xlsx`) atau template CSV cadangan.
 - Pratinjau dan validasi sebelum soal dipindahkan ke editor. Soal baru benar-benar tersimpan setelah guru menekan **Simpan kuis online**.
 - Bank kuis untuk dipakai kembali.
 - Tugas/PR dan kuis kelas dengan kode serta tautan untuk siswa.
 - Mode Standar dan Simulasi TKA dipilih guru saat membuat aktivitas.
-- Halaman siswa responsif untuk HP, timer per soal, dan penilaian di database.
+- Halaman siswa responsif untuk HP, timer per soal, dan penilaian berbobot poin di database.
+- Setelah jawaban berhasil terkirim, siswa dapat melihat kunci, poin, dan pembahasan per nomor.
 - Hasil siswa di panel guru.
 - Halaman Tentang berada di bagian paling bawah panel guru.
 
