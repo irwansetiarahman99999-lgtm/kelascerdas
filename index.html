@@ -50,7 +50,7 @@ body{background:radial-gradient(ellipse at 8% 0%,#153c71 0,transparent 36%),radi
 <p class="helper" style="margin:8px 0 0">LANGKAH 3 · Pilih jumlah opsi dan/atau aktifkan Samakan poin, lalu tekan Terapkan. Soal isian dilewati untuk jumlah opsi. Terakhir, klik Simpan kuis online.</p>
 </section>
 <div id="question-editor" class="question-editor-grid"></div><div class="row"><button id="add-question" class="btn secondary" type="button">＋ Tambah soal</button><button id="cancel-quiz-edit" class="btn secondary hidden" type="button">Batal edit</button><button class="btn" type="submit">💾 Simpan kuis online</button></div></form></section><section class="panel"><div class="toolbar"><div><h3>📚 Bank kuis saya</h3><p class="desc" style="margin:3px 0 0">Kuis hasil unggah atau input manual tersimpan di sini. Tekan “Edit soal” untuk mengubahnya kapan saja.</p></div><button id="reload-quizzes" class="mini">↻</button></div><div id="quiz-list" class="list"><div class="empty">Belum ada kuis tersimpan.</div></div></section></div></section>
-<section id="page-assignments" class="page"><div class="grid2"><section class="panel"><h3>📝 Buat tugas atau kuis langsung</h3><p class="desc">Pilih mode di sini. Siswa tidak memiliki pengaturan untuk mengubah mode.</p><form id="assignment-form" class="stack"><div class="field"><label for="assignment-title">Nama tugas</label><input id="assignment-title" class="input" required maxlength="150" placeholder="Contoh: Latihan Matematika"></div><div class="field"><label for="assignment-class">Kelas tujuan</label><select id="assignment-class" class="input" required><option value="">Pilih kelas</option></select></div><div class="field"><label for="assignment-quiz">Pilih kuis</label><select id="assignment-quiz" class="input" required><option value="">Pilih kuis</option></select></div><div class="row"><div class="field"><label for="assignment-type">Jenis aktivitas</label><select id="assignment-type" class="input"><option value="homework">Tugas / PR</option><option value="live">Kuis langsung di kelas</option></select></div><div class="field"><label for="assignment-mode">Tampilan</label><select id="assignment-mode" class="input"><option value="standard">Mode Standar</option><option value="tka">Simulasi TKA</option></select></div></div><div class="field"><label style="display:flex;align-items:center;gap:9px"><input id="assignment-deadline-enabled" type="checkbox"> Aktifkan tenggat waktu</label><input id="assignment-due" class="input" type="datetime-local" disabled><small class="helper">Tidak dicentang berarti tugas tidak memiliki batas waktu.</small></div><section class="panel" style="padding:13px;background:#0d2038;border-color:#315578;box-shadow:none">
+<section id="page-assignments" class="page"><div class="grid2"><section class="panel"><h3>📝 Buat tugas atau kuis langsung</h3><p class="desc">Pilih mode di sini. Siswa tidak memiliki pengaturan untuk mengubah mode.</p><form id="assignment-form" class="stack"><div class="field"><label for="assignment-title">Nama tugas</label><input id="assignment-title" class="input" required maxlength="150" placeholder="Contoh: Latihan Matematika"></div><div class="field"><label for="assignment-class">Kelas tujuan</label><select id="assignment-class" class="input" required><option value="">Pilih kelas</option></select></div><div class="field"><label for="assignment-quiz">Pilih kuis</label><select id="assignment-quiz" class="input" required><option value="">Pilih kuis</option></select><small class="helper">Jumlah soal terlihat di setiap pilihan. Pastikan memilih kuis hasil unggahan yang ingin dibagikan kepada siswa.</small></div><div class="row"><div class="field"><label for="assignment-type">Jenis aktivitas</label><select id="assignment-type" class="input"><option value="homework">Tugas / PR</option><option value="live">Kuis langsung di kelas</option></select></div><div class="field"><label for="assignment-mode">Tampilan</label><select id="assignment-mode" class="input"><option value="standard">Mode Standar</option><option value="tka">Simulasi TKA</option></select></div></div><div class="field"><label style="display:flex;align-items:center;gap:9px"><input id="assignment-deadline-enabled" type="checkbox"> Aktifkan tenggat waktu</label><input id="assignment-due" class="input" type="datetime-local" disabled><small class="helper">Tidak dicentang berarti tugas tidak memiliki batas waktu.</small></div><section class="panel" style="padding:13px;background:#0d2038;border-color:#315578;box-shadow:none">
 <strong>🎓 Pengaturan hasil setelah siswa mengirim jawaban</strong>
 <label class="row" style="align-items:center;gap:8px;margin:10px 0 6px"><input id="assignment-show-correct" type="checkbox" checked> Tampilkan jawaban yang benar</label>
 <label class="row" style="align-items:center;gap:8px;margin:6px 0"><input id="assignment-show-explanations" type="checkbox" checked> Tampilkan pembahasan guru</label>
@@ -133,11 +133,26 @@ function renderQuizzes(){
  list.querySelectorAll('[data-editquiz]').forEach(b=>b.onclick=()=>editQuiz(b.dataset.editquiz));
  list.querySelectorAll('[data-deletequiz]').forEach(b=>b.onclick=()=>deleteQuiz(b.dataset.deletequiz));
 }
-function renderAssignmentSelectors(){const set=(id,items,label,old)=>{const el=$(id);el.innerHTML=`<option value="">${label}</option>`+items.map(item=>`<option value="${item.id}">${esc(item.name||item.title)}</option>`).join('');if(items.some(i=>i.id===old))el.value=old};const oc=$('assignment-class').value,oq=$('assignment-quiz').value;set('assignment-class',classes,'Pilih kelas',oc);set('assignment-quiz',quizzes,'Pilih kuis',oq)}
+function renderAssignmentSelectors(){
+ const set=(id,items,label,old)=>{
+  const el=$(id);
+  const options=items.map(item=>{
+   const name=id==='assignment-quiz'
+    ? `${item.title} · ${Array.isArray(item.questions)?item.questions.length:0} soal`
+    : (item.name||item.title);
+   return `<option value="${item.id}">${esc(name)}</option>`;
+  }).join('');
+  el.innerHTML=`<option value="">${label}</option>`+options;
+  if(items.some(i=>i.id===old))el.value=old;
+ };
+ const oc=$('assignment-class').value,oq=$('assignment-quiz').value;
+ set('assignment-class',classes,'Pilih kelas',oc);
+ set('assignment-quiz',quizzes,'Pilih kuis',oq);
+}
 function renderAssignments(){
  const list=$('assignment-list');
  if(!assignments.length){list.innerHTML='<div class="empty">Belum ada tugas. Buat kuis dan kelas terlebih dahulu.</div>';return}
- list.innerHTML=assignments.map(a=>{const url=shareUrl(a);return `<div class="list-item"><div class="list-emoji">${a.display_mode==='tka'?'🧾':'🎮'}</div><div class="list-body"><strong>${esc(a.title)}</strong><small>${esc(classes.find(c=>c.id===a.class_id)?.name||'Kelas')} · ${esc(quizzes.find(q=>q.id===a.quiz_id)?.title||'Kuis')}<br>Mode ${a.display_mode==='tka'?'Simulasi TKA':'Standar'} · Tenggat: ${a.due_at?dateText(a.due_at):'Tanpa batas waktu'} · Kunci: ${a.show_correct_answers===false?'Disembunyikan':'Ditampilkan'} · Pembahasan: ${a.show_explanations===false?'Disembunyikan':'Ditampilkan'} · Status: ${a.is_active?'Aktif':'Diarsipkan'}</small><div class="mode-preview"><span class="badge ${a.display_mode==='tka'?'b-blue':'b-pink'}">${a.display_mode==='tka'?'SIMULASI TKA':'STANDAR'}</span><span class="badge b-yellow">Kode ${esc(a.code)}</span></div><a class="share-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a><div class="list-actions"><button class="mini" data-copy="${a.id}">📋 Salin tautan</button><button class="mini" data-copycode="${a.id}">Salin kode</button><button class="mini" data-editassignment="${a.id}">Edit</button><button class="mini" data-toggleassignment="${a.id}">${a.is_active?'Arsipkan':'Aktifkan'}</button><button class="mini" data-deleteassignment="${a.id}">Hapus</button></div></div></div>`}).join('');
+ list.innerHTML=assignments.map(a=>{const url=shareUrl(a);return `<div class="list-item"><div class="list-emoji">${a.display_mode==='tka'?'🧾':'🎮'}</div><div class="list-body"><strong>${esc(a.title)}</strong><small>${esc(classes.find(c=>c.id===a.class_id)?.name||'Kelas')} · ${esc(quizzes.find(q=>q.id===a.quiz_id)?.title||'Kuis')} · ${Number(quizzes.find(q=>q.id===a.quiz_id)?.questions?.length)||0} soal<br>Mode ${a.display_mode==='tka'?'Simulasi TKA':'Standar'} · Tenggat: ${a.due_at?dateText(a.due_at):'Tanpa batas waktu'} · Kunci: ${a.show_correct_answers===false?'Disembunyikan':'Ditampilkan'} · Pembahasan: ${a.show_explanations===false?'Disembunyikan':'Ditampilkan'} · Status: ${a.is_active?'Aktif':'Diarsipkan'}</small><div class="mode-preview"><span class="badge ${a.display_mode==='tka'?'b-blue':'b-pink'}">${a.display_mode==='tka'?'SIMULASI TKA':'STANDAR'}</span><span class="badge b-yellow">Kode ${esc(a.code)}</span></div><a class="share-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a><div class="list-actions"><button class="mini" data-copy="${a.id}">📋 Salin tautan</button><button class="mini" data-copycode="${a.id}">Salin kode</button><button class="mini" data-editassignment="${a.id}">Edit</button><button class="mini" data-toggleassignment="${a.id}">${a.is_active?'Arsipkan':'Aktifkan'}</button><button class="mini" data-deleteassignment="${a.id}">Hapus</button></div></div></div>`}).join('');
  list.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const a=assignments.find(x=>x.id===b.dataset.copy);await copyText(shareUrl(a));toast('Tautan tugas disalin.')});
  list.querySelectorAll('[data-copycode]').forEach(b=>b.onclick=async()=>{const a=assignments.find(x=>x.id===b.dataset.copycode);await copyText(a.code);toast('Kode tugas disalin.')});
  list.querySelectorAll('[data-editassignment]').forEach(b=>b.onclick=()=>editAssignment(b.dataset.editassignment));
@@ -419,12 +434,20 @@ async function deleteAssignment(id){
  const a=assignments.find(x=>x.id===id);if(!a)return;
  const {count,error:countError}=await db.from('submissions').select('id',{count:'exact',head:true}).eq('assignment_id',id);
  if(countError)return toast('Tidak dapat memeriksa hasil tugas: '+countError.message);
- if((count||0)>0)return toast('Tugas sudah memiliki hasil siswa. Gunakan tombol Arsipkan agar riwayat nilai tetap aman.');
- if(!window.confirm('Hapus tugas "'+a.title+'" dan kode '+a.code+'? Tautan siswa tidak akan berlaku lagi.'))return;
+ const resultCount=Number(count)||0;
+ const warning=resultCount
+  ? `\n\nPerhatian: ${resultCount} hasil siswa dan seluruh nilainya juga akan dihapus permanen. Data yang terhapus tidak dapat dipulihkan.`
+  : '';
+ const promptText=`Hapus tugas "${a.title}" dengan kode ${a.code}?\n\nTautan siswa tidak akan berlaku lagi.${warning}\n\nLanjutkan menghapus?`;
+ if(!window.confirm(promptText))return;
  try{
   const {error}=await db.from('assignments').delete().eq('id',id).eq('owner_id',user.id);
   if(error)throw error;
-  await loadAll();toast('Tugas berhasil dihapus.');
+  await loadAll();
+  if(assignments.some(x=>x.id===id))throw new Error('Tugas masih tercatat. Segarkan halaman lalu periksa kembali.');
+  toast(resultCount
+   ? `Tugas dihapus bersama ${resultCount} hasil siswa.`
+   : 'Tugas berhasil dihapus.');
  }catch(e){toast('Gagal menghapus tugas: '+e.message)}
 }
 async function createAssignment(e){
