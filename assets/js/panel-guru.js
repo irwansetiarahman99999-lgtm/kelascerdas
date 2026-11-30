@@ -178,9 +178,9 @@ async function loadAll(){try{const results=await Promise.all([db.from('classes')
 function renderAll(){ $('stat-quizzes').textContent=quizzes.length;$('stat-classes').textContent=classes.length;$('stat-students').textContent=students.length;renderClasses();renderStudents();renderQuizzes();renderAssignmentSelectors();renderAssignments();renderRecent();renderSettings();renderLoginStudentPicker();$('stat-submissions').textContent=submissions.length;}
 function renderClasses(){
  const list=$('class-list');
- if(!classes.length){list.innerHTML='<div class="empty">Belum ada kelas. Tambahkan kelas terlebih dahulu.</div>';return}
+ if(!classes.length){list.innerHTML='<div class="empty">Belum ada kelas. Buat kelas pada langkah pertama.</div>';return}
  list.innerHTML=classes.map(c=>`<div class="list-item"><div class="list-emoji">🏫</div><div class="list-body"><strong>${esc(c.name)}</strong><small>Kelas ${esc(c.grade||'—')} · Wali kelas: ${esc(c.teacher_name||'Belum ditentukan')}<br>${students.filter(s=>s.class_id===c.id).length} siswa terdaftar</small><div class="list-actions"><button class="mini" data-viewstudents="${c.id}">Siswa</button><button class="mini" data-editclass="${c.id}">Edit</button><button class="mini" data-deleteclass="${c.id}">Hapus</button></div></div></div>`).join('');
- list.querySelectorAll('[data-viewstudents]').forEach(b=>b.onclick=()=>{$('student-class').value=b.dataset.viewstudents;renderStudents();$('student-name').focus()});
+ list.querySelectorAll('[data-viewstudents]').forEach(b=>b.onclick=()=>{$('student-class').value=b.dataset.viewstudents;renderStudents();$('student-bulk-names').focus()});
  list.querySelectorAll('[data-editclass]').forEach(b=>b.onclick=()=>editClass(b.dataset.editclass));
  list.querySelectorAll('[data-deleteclass]').forEach(b=>b.onclick=()=>deleteClass(b.dataset.deleteclass));
 }
@@ -284,13 +284,78 @@ async function connectGoogleDrive(){
   }
 }
 
-async function createClass(e){e.preventDefault();try{const obj={owner_id:user.id,name:$('class-name').value.trim(),grade:$('class-grade').value,teacher_name:$('teacher-name').value.trim()};if(!obj.name)return toast('Isi nama kelas.');const {error}=await db.from('classes').insert(obj);if(error)throw error;$('class-form').reset();$('class-grade').value='3';await loadAll();toast('Kelas tersimpan online.')}catch(e){toast('Gagal menyimpan kelas: '+e.message)}}
+async function createClass(e){
+ e.preventDefault();
+ const name=$('class-name').value.trim(),grade=$('class-grade').value,teacher_name=$('teacher-name').value.trim();
+ if(!name)return toast('Isi nama kelas.');
+ if(classes.some(c=>c.name.trim().toLocaleLowerCase('id-ID')===name.toLocaleLowerCase('id-ID')))return toast('Nama kelas tersebut sudah ada.');
+ try{
+  const {data,error}=await db.from('classes').insert({owner_id:user.id,name,grade,teacher_name}).select('id').single();
+  if(error)throw error;
+  $('class-form').reset();$('class-grade').value='3';
+  await loadAll();
+  $('student-class').value=data.id;renderStudents();
+  $('student-bulk-names').focus();
+  $('student-bulk-status').textContent='Kelas berhasil dibuat. Sekarang tempel nama siswa di kotak ini.';
+  toast('Kelas berhasil dibuat. Silakan masukkan nama siswanya.');
+ }catch(e){toast('Kelas belum berhasil disimpan: '+(e.message||'Periksa kembali data kelas.'))}
+}
 async function createStudent(e){
- e.preventDefault();const name=$('student-name').value.trim(),class_id=$('student-class').value,nis=$('student-nis').value.trim();
- if(!name||!class_id)return toast('Isi nama dan pilih kelas.');
- if(students.some(s=>s.class_id===class_id&&s.name.toLocaleLowerCase('id-ID')===name.toLocaleLowerCase('id-ID')))return toast('Nama siswa tersebut sudah ada di kelas ini.');
- if(nis&&students.some(s=>String(s.nis||'').trim().toLowerCase()===nis.toLowerCase()))return toast('Username/NIS tersebut sudah digunakan siswa lain.');
- try{const {error}=await db.from('students').insert({owner_id:user.id,class_id,name,nis});if(error)throw error;$('student-name').value='';$('student-nis').value='';await loadAll();toast('Siswa berhasil ditambahkan.')}catch(e){toast('Gagal menambah siswa: '+e.message)}
+ e.preventDefault();
+ const class_id=$('student-class').value;
+ const input=$('student-bulk-names').value;
+ if(!class_id)return toast('Pilih kelas tujuan terlebih dahulu.');
+ const lines=input.split(/\\r?\\n/).map((raw,index)=>({raw:raw.trim(),line:index+1})).filter(x=>x.raw);
+ if(!lines.length)return toast('Tempel atau ketik minimal satu nama siswa.');
+ if(lines.length>200)return toast('Maksimal 200 nama sekali simpan. Bagi daftar menjadi beberapa bagian.');
+ const existingNames=new Set(students.filter(s=>s.class_id===class_id).map(s=>s.name.trim().toLocaleLowerCase('id-ID')));
+ const existingNis=new Set(students.map(s=>String(s.nis||'').trim().toLocaleLowerCase('id-ID')).filter(Boolean));
+ const seenNames=new Set(),seenNis=new Set(),rows=[],errors=[];
+ let skipped=0;
+ for(const item of lines){
+  const parts=item.raw.split(/\\t|\\s*\\|\\s*/,2);
+  const name=String(parts[0]||'').replace(/^\\s*\\d{1,3}[.)]\\s*/,'').trim();
+  const nis=String(parts[1]||'').trim();
+  if(!name){errors.push('Baris '+item.line+': nama kosong.');continue}
+  if(name.length>120){errors.push('Baris '+item.line+': nama terlalu panjang (maksimal 120 karakter).');continue}
+  if(nis.length>32){errors.push('Baris '+item.line+': NIS maksimal 32 karakter.');continue}
+  const normalizedName=name.toLocaleLowerCase('id-ID');
+  if(existingNames.has(normalizedName)||seenNames.has(normalizedName)){skipped++;continue}
+  if(nis){
+   const normalizedNis=nis.toLocaleLowerCase('id-ID');
+   if(existingNis.has(normalizedNis)||seenNis.has(normalizedNis)){errors.push('Baris '+item.line+': NIS '+nis+' sudah digunakan.');continue}
+   seenNis.add(normalizedNis);
+  }
+  seenNames.add(normalizedName);
+  rows.push({owner_id:user.id,class_id,name,nis});
+ }
+ const status=$('student-bulk-status');
+ if(errors.length){
+  status.className='error';status.textContent=errors.slice(0,5).join(' ')+(errors.length>5?' Dan '+(errors.length-5)+' kesalahan lainnya.':'');
+  toast('Periksa daftar siswa. Ada '+errors.length+' baris yang perlu diperbaiki.');return;
+ }
+ if(!rows.length){
+  status.className='notice';status.textContent='Tidak ada nama baru. '+skipped+' nama sudah terdaftar di kelas ini.';
+  toast('Semua nama pada daftar sudah terdaftar.');return;
+ }
+ const button=$('student-form').querySelector('button[type="submit"]');
+ const oldLabel=button.textContent;button.disabled=true;button.textContent='Menyimpan '+rows.length+' siswa…';
+ status.className='notice';status.textContent='Menyimpan daftar siswa ke database…';
+ try{
+  const {error}=await db.from('students').insert(rows);
+  if(error)throw error;
+  $('student-bulk-names').value='';
+  $('student-bulk-count').textContent='0 nama';
+  await loadAll();
+  $('student-class').value=class_id;renderStudents();
+  status.className='success';
+  status.textContent=rows.length+' siswa berhasil ditambahkan.'+(skipped?' '+skipped+' nama yang sudah ada dilewati.':'');
+  toast(rows.length+' siswa berhasil ditambahkan ke kelas.');
+ }catch(error){
+  status.className='error';
+  status.textContent='Data belum tersimpan. '+(error.message||'Periksa jaringan, lalu coba lagi.');
+  toast('Gagal menyimpan daftar siswa.');
+ }finally{button.disabled=false;button.textContent=oldLabel}
 }
 async function editStudent(id){
  const student=students.find(x=>x.id===id);if(!student)return;
@@ -330,7 +395,6 @@ async function deleteClass(id){
  if(!window.confirm('Hapus kelas "'+c.name+'" beserta '+n+' data siswa di dalamnya? Tindakan ini tidak dapat dibatalkan.'))return;
  try{const {error}=await db.from('classes').delete().eq('id',id).eq('owner_id',user.id);if(error)throw error;await loadAll();toast('Kelas dan daftar siswanya berhasil dihapus.')}catch(e){toast('Gagal menghapus kelas: '+e.message)}
 }
-async function seedClass3(){if(classes.some(c=>c.name.toLowerCase()==='kelas iii')){toast('Kelas III sudah tersedia. Tambahkan nama siswa melalui formulir di sebelah kanan.');return}try{const {error}=await db.from('classes').insert({owner_id:user.id,name:'Kelas III',grade:'3',teacher_name:'IRWAN SETIA RAHMAN, S.Pd.'});if(error)throw error;await loadAll();toast('Kelas III berhasil dibuat. Tambahkan nama siswa melalui formulir.')}catch(e){toast('Gagal membuat kelas: '+e.message)}}
 function collectDraft(){
  return [...$('question-editor').querySelectorAll('[data-qindex]')].map(card=>{
   const answer_type=card.querySelector('[data-answer-type]').value==='text'?'text':'choice';
@@ -715,5 +779,5 @@ $('login-card-activity-type').addEventListener('change',()=>{loginCards=[];rende
 $('generate-login-cards').addEventListener('click',generateLoginCards);
 $('print-login-cards').addEventListener('click',()=>{if(loginCards.length)window.print()});
 $('clear-login-cards').addEventListener('click',clearLoginCards);
-$('login-form').addEventListener('submit',login);$('logout-btn').addEventListener('click',logout);document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.tab)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.goto)));$('class-form').addEventListener('submit',createClass);$('student-form').addEventListener('submit',createStudent);$('seed-class3').addEventListener('click',seedClass3);$('reload-classes').addEventListener('click',loadAll);$('reload-quizzes').addEventListener('click',loadAll);$('reload-assignments').addEventListener('click',loadAll);$('reload-results').addEventListener('click',loadResults);$('download-results').addEventListener('click',downloadResultsExcel);$('save-results-drive').addEventListener('click',saveResultsToDrive);$('quiz-form').addEventListener('submit',createQuiz);$('bulk-select-all').addEventListener('change',()=>{if($('bulk-select-all').checked)selectedQuestionIndices=new Set(draftQuestions.map((q,i)=>i));else selectedQuestionIndices.clear();renderQuestionEditor()});$('bulk-points-enabled').addEventListener('change',()=>$('bulk-points').disabled=!$('bulk-points-enabled').checked);$('apply-bulk-question-settings').addEventListener('click',applyBulkQuestionSettings);$('cancel-quiz-edit').addEventListener('click',resetQuizEditor);$('assignment-form').addEventListener('submit',createAssignment);$('assignment-deadline-enabled').addEventListener('change',syncAssignmentDeadline);$('cancel-assignment-edit').addEventListener('click',resetAssignmentForm);syncAssignmentDeadline();$('add-question').addEventListener('click',()=>{draftQuestions=collectDraft();if(draftQuestions.length>=100)return toast('Maksimal 100 soal per kuis.');draftQuestions.push(emptyQuestion());renderQuestionEditor()});$('student-class').addEventListener('change',renderStudents);$('drive-connect-btn').addEventListener('click',connectGoogleDrive);$('drive-refresh-btn').addEventListener('click',()=>refreshDriveStatus());renderQuestionEditor();init();
+$('login-form').addEventListener('submit',login);$('logout-btn').addEventListener('click',logout);document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.tab)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.goto)));$('class-form').addEventListener('submit',createClass);$('student-form').addEventListener('submit',createStudent);$('student-bulk-names').addEventListener('input',()=>{const count=$('student-bulk-names').value.split(/\\r?\\n/).filter(x=>x.trim()).length;$('student-bulk-count').textContent=count+' nama';});$('reload-classes').addEventListener('click',loadAll);$('reload-quizzes').addEventListener('click',loadAll);$('reload-assignments').addEventListener('click',loadAll);$('reload-results').addEventListener('click',loadResults);$('download-results').addEventListener('click',downloadResultsExcel);$('save-results-drive').addEventListener('click',saveResultsToDrive);$('quiz-form').addEventListener('submit',createQuiz);$('bulk-select-all').addEventListener('change',()=>{if($('bulk-select-all').checked)selectedQuestionIndices=new Set(draftQuestions.map((q,i)=>i));else selectedQuestionIndices.clear();renderQuestionEditor()});$('bulk-points-enabled').addEventListener('change',()=>$('bulk-points').disabled=!$('bulk-points-enabled').checked);$('apply-bulk-question-settings').addEventListener('click',applyBulkQuestionSettings);$('cancel-quiz-edit').addEventListener('click',resetQuizEditor);$('assignment-form').addEventListener('submit',createAssignment);$('assignment-deadline-enabled').addEventListener('change',syncAssignmentDeadline);$('cancel-assignment-edit').addEventListener('click',resetAssignmentForm);syncAssignmentDeadline();$('add-question').addEventListener('click',()=>{draftQuestions=collectDraft();if(draftQuestions.length>=100)return toast('Maksimal 100 soal per kuis.');draftQuestions.push(emptyQuestion());renderQuestionEditor()});$('student-class').addEventListener('change',()=>{renderStudents();$('student-bulk-status').textContent='Kelas tujuan berubah. Tempel daftar nama siswa untuk kelas ini.'});$('drive-connect-btn').addEventListener('click',connectGoogleDrive);$('drive-refresh-btn').addEventListener('click',()=>refreshDriveStatus());renderQuestionEditor();init();
 })();
