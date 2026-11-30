@@ -302,7 +302,113 @@ async function createQuiz(e){
   await resetQuizEditor();await loadAll();toast(wasEditing?'Kuis diperbarui.':'Kuis disimpan.');
  }catch(e){toast('Gagal menyimpan kuis: '+e.message)}
 }
-async function createAssignment(e){e.preventDefault();const title=$('assignment-title').value.trim(),class_id=$('assignment-class').value,quiz_id=$('assignment-quiz').value;if(!title||!class_id||!quiz_id)return toast('Isi nama tugas, pilih kelas dan kuis.');const dueVal=$('assignment-due').value;let due_at=null;if(dueVal){due_at=new Date(dueVal).toISOString();if(new Date(due_at).getTime()<=Date.now())return toast('Tenggat harus berada di masa mendatang.')}try{let inserted=null;for(let attempt=0;attempt<4&&!inserted;attempt++){const code=randomCode();const res=await db.from('assignments').insert({owner_id:user.id,title,class_id,quiz_id,code,activity_type:$('assignment-type').value,display_mode:$('assignment-mode').value,instructions:$('assignment-instructions').value.trim(),due_at,is_active:true}).select().single();if(!res.error)inserted=res.data;else if(!String(res.error.message).toLowerCase().includes('duplicate'))throw res.error}if(!inserted)throw new Error('Belum berhasil membuat kode unik. Coba lagi.');$('assignment-title').value='';$('assignment-due').value='';$('assignment-instructions').value='';await loadAll();const url=shareUrl(inserted);$('share-notice').classList.remove('hidden');$('share-notice').innerHTML=`<div style="font-weight:900;margin-bottom:5px">✅ Tugas berhasil dibuat!</div><div>Kode untuk siswa:</div><div class="code">${esc(inserted.code)}</div><div style="margin:8px 0">Tampilan: <b>${inserted.display_mode==='tka'?'Simulasi TKA':'Standar'}</b> · <span style="color:#bbb4d7">Siswa tidak dapat mengganti pengaturan ini.</span></div><a href="${esc(url)}" class="share-link" target="_blank" rel="noopener">${esc(url)}</a><div class="row" style="margin-top:9px"><button id="copy-new-link" class="btn blue" type="button">📋 Salin tautan</button><button id="copy-new-code" class="btn secondary" type="button">Salin kode</button></div>`;$('copy-new-link').onclick=async()=>{await copyText(url);toast('Tautan berhasil disalin.')};$('copy-new-code').onclick=async()=>{await copyText(inserted.code);toast('Kode berhasil disalin.')};toast('Tugas tersedia untuk siswa dari HP.')}catch(e){toast('Gagal membuat tugas: '+e.message)}}
+function toLocalDateTimeValue(value){
+ const date=value instanceof Date?value:new Date(value);
+ if(Number.isNaN(date.getTime()))return '';
+ return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+function localDateTimeToIso(value){
+ const match=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+ if(!match)throw new Error('Isi tenggat dengan tanggal dan jam yang valid.');
+ const y=Number(match[1]),mo=Number(match[2]),day=Number(match[3]),hour=Number(match[4]),minute=Number(match[5]);
+ const local=new Date(y,mo-1,day,hour,minute,0,0);
+ if(local.getFullYear()!==y||local.getMonth()!==mo-1||local.getDate()!==day||local.getHours()!==hour||local.getMinutes()!==minute)throw new Error('Tanggal atau jam tenggat tidak valid.');
+ return local.toISOString();
+}
+function syncAssignmentDeadline(){
+ const enabled=$('assignment-deadline-enabled').checked;
+ $('assignment-due').disabled=!enabled;
+ $('assignment-due').required=enabled;
+ $('assignment-due').min=toLocalDateTimeValue(new Date(Date.now()+60000));
+}
+function resetAssignmentForm(){
+ editingAssignmentId=null;
+ $('assignment-form').reset();
+ $('assignment-deadline-enabled').checked=false;
+ $('assignment-due').value='';
+ syncAssignmentDeadline();
+ $('cancel-assignment-edit').classList.add('hidden');
+ $('save-assignment-btn').textContent='🚀 Buat tugas & kode siswa';
+}
+function editAssignment(id){
+ const a=assignments.find(x=>x.id===id);if(!a)return;
+ editingAssignmentId=id;
+ $('assignment-title').value=a.title;
+ $('assignment-class').value=a.class_id;
+ $('assignment-quiz').value=a.quiz_id;
+ $('assignment-type').value=a.activity_type||'homework';
+ $('assignment-mode').value=a.display_mode||'standard';
+ $('assignment-instructions').value=a.instructions||'';
+ $('assignment-deadline-enabled').checked=Boolean(a.due_at);
+ $('assignment-due').value=a.due_at?toLocalDateTimeValue(a.due_at):'';
+ syncAssignmentDeadline();
+ $('cancel-assignment-edit').classList.remove('hidden');
+ $('save-assignment-btn').textContent='💾 Simpan perubahan tugas';
+ setPage('assignments');
+ $('assignment-title').focus();
+ toast('Mode edit tugas aktif. Kode tautan tetap sama.');
+}
+async function toggleAssignment(id){
+ const a=assignments.find(x=>x.id===id);if(!a)return;
+ const active=!a.is_active;
+ if(!window.confirm(active?'Aktifkan kembali tugas ini?':'Arsipkan tugas ini? Siswa tidak bisa mengerjakan tugas yang diarsipkan.'))return;
+ try{
+  const {error}=await db.from('assignments').update({is_active:active}).eq('id',id).eq('owner_id',user.id);
+  if(error)throw error;
+  await loadAll();toast(active?'Tugas diaktifkan.':'Tugas diarsipkan.');
+ }catch(e){toast('Gagal mengubah status tugas: '+e.message)}
+}
+async function deleteAssignment(id){
+ const a=assignments.find(x=>x.id===id);if(!a)return;
+ const {count,error:countError}=await db.from('submissions').select('id',{count:'exact',head:true}).eq('assignment_id',id);
+ if(countError)return toast('Tidak dapat memeriksa hasil tugas: '+countError.message);
+ if((count||0)>0)return toast('Tugas sudah memiliki hasil siswa. Gunakan tombol Arsipkan agar riwayat nilai tetap aman.');
+ if(!window.confirm('Hapus tugas "'+a.title+'" dan kode '+a.code+'? Tautan siswa tidak akan berlaku lagi.'))return;
+ try{
+  const {error}=await db.from('assignments').delete().eq('id',id).eq('owner_id',user.id);
+  if(error)throw error;
+  await loadAll();toast('Tugas berhasil dihapus.');
+ }catch(e){toast('Gagal menghapus tugas: '+e.message)}
+}
+async function createAssignment(e){
+ e.preventDefault();
+ const title=$('assignment-title').value.trim(),class_id=$('assignment-class').value,quiz_id=$('assignment-quiz').value;
+ if(!title||!class_id||!quiz_id)return toast('Isi nama tugas, pilih kelas dan kuis.');
+ let due_at=null;
+ try{
+  if($('assignment-deadline-enabled').checked){
+   const value=$('assignment-due').value;
+   if(!value)return toast('Pilih tanggal dan jam tenggat.');
+   due_at=localDateTimeToIso(value);
+   if(new Date(due_at).getTime()<=Date.now())return toast('Tenggat harus berada di masa mendatang. Pilih waktu yang masih akan datang.');
+  }
+  const payload={title,class_id,quiz_id,activity_type:$('assignment-type').value,display_mode:$('assignment-mode').value,instructions:$('assignment-instructions').value.trim(),due_at};
+  const wasEditing=Boolean(editingAssignmentId);
+  let saved=null;
+  if(wasEditing){
+   const result=await db.from('assignments').update(payload).eq('id',editingAssignmentId).eq('owner_id',user.id).select().single();
+   if(result.error)throw result.error;
+   saved=result.data;
+  }else{
+   for(let attempt=0;attempt<4&&!saved;attempt++){
+    const result=await db.from('assignments').insert({owner_id:user.id,...payload,code:randomCode(),is_active:true}).select().single();
+    if(!result.error)saved=result.data;
+    else if(!String(result.error.message).toLowerCase().includes('duplicate'))throw result.error;
+   }
+   if(!saved)throw new Error('Belum berhasil membuat kode unik. Coba lagi.');
+  }
+  resetAssignmentForm();
+  await loadAll();
+  const link=shareUrl(saved);
+  const notice=$('share-notice');
+  notice.classList.remove('hidden');
+  notice.textContent=(wasEditing?'Perubahan tugas tersimpan. ':'Tugas berhasil dibuat. ')+'Kode: '+saved.code+' · Tenggat: '+(saved.due_at?dateText(saved.due_at):'Tanpa batas waktu')+' · Tautan: '+link;
+  const linkButton=document.createElement('button');linkButton.type='button';linkButton.className='btn blue';linkButton.textContent='Salin tautan';linkButton.onclick=async()=>{await copyText(link);toast('Tautan tugas disalin.')};
+  const codeButton=document.createElement('button');codeButton.type='button';codeButton.className='btn secondary';codeButton.textContent='Salin kode';codeButton.onclick=async()=>{await copyText(saved.code);toast('Kode tugas disalin.')};
+  notice.appendChild(document.createElement('br'));notice.append(linkButton,codeButton);
+  toast(wasEditing?'Tugas diperbarui.':'Tugas tersedia untuk siswa dari HP.');
+ }catch(e){toast('Gagal menyimpan tugas: '+e.message)}
+}
 async function loadResults(){if(!db||!user)return;const body=$('results-body');body.innerHTML='<tr><td colspan="6" class="subtle">Memuat hasil…</td></tr>';try{const {data,error}=await db.from('submissions').select('id,assignment_id,student_name,score,total,percent,finished_at').order('finished_at',{ascending:false}).limit(500);if(error)throw error;submissions=data||[];$('stat-submissions').textContent=submissions.length;if(!submissions.length){body.innerHTML='<tr><td colspan="6" class="subtle">Belum ada siswa mengumpulkan jawaban.</td></tr>';return}body.innerHTML=submissions.map(s=>{const a=assignments.find(x=>x.id===s.assignment_id);const cl=classes.find(c=>c.id===a?.class_id);return `<tr><td><strong>${esc(s.student_name)}</strong></td><td>${esc(a?.title||'Tugas dihapus')}</td><td>${esc(cl?.name||'—')}</td><td>${s.score}/${s.total}</td><td><span class="badge ${s.percent>=75?'b-green':s.percent>=50?'b-yellow':'b-pink'}">${s.percent}</span></td><td>${dateText(s.finished_at)}</td></tr>`}).join('')}catch(e){body.innerHTML=`<tr><td colspan="6" class="subtle">Gagal memuat hasil: ${esc(e.message)}</td></tr>`;toast('Gagal memuat hasil siswa.')}}
 let pendingImport=null,pendingImportTitle='',pendingImportSubject='',pendingImportGrade='';
 function normHead(v){return String(v??'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ')}
@@ -314,7 +420,7 @@ function renderImportPreview(result,fileName){pendingImport=result.questions;pen
 async function handleQuestionFile(e){const file=e.target.files?.[0];if(!file)return;$('import-preview').classList.add('hidden');pendingImport=null;setImportStatus('Membaca file…');try{let rows=[];if(/\.csv$/i.test(file.name)){rows=parseCsvText(await file.text())}else{if(!window.XLSX)throw new Error('Pembaca Excel tidak tersedia. Pastikan internet aktif, atau simpan template sebagai CSV UTF-8 lalu unggah file CSV.');const buf=await file.arrayBuffer();const book=XLSX.read(buf,{type:'array'});const sheet=book.Sheets[book.SheetNames[0]];if(!sheet)throw new Error('Sheet soal tidak ditemukan.');rows=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:false})}if(!rows.length)throw new Error('File kosong atau baris judul tidak ditemukan. Gunakan template KelasCerdas.');const first=Object.keys(rows[0]||{}).map(normHead);if(!first.some(k=>['pertanyaan','soal','teks pertanyaan'].includes(k)))throw new Error('Kolom “Pertanyaan” tidak ditemukan. Jangan mengubah judul kolom pada template.');if(rows.length>101)throw new Error('File memuat lebih dari 100 baris data. Bagi menjadi beberapa kuis.');const result=validateImportedRows(rows);renderImportPreview(result,file.name)}catch(err){setImportStatus(err.message||'File gagal dibaca. Periksa formatnya.','error');$('import-preview').classList.add('hidden')}finally{e.target.value=''}}
 function applyImportedQuestions(){if(!pendingImport?.length)return;draftQuestions=pendingImport.map(q=>({...q,answers:[...q.answers]}));if(!$('quiz-title').value.trim())$('quiz-title').value=pendingImportTitle||'Kuis hasil impor';if(pendingImportSubject&&!$('quiz-subject').value.trim())$('quiz-subject').value=pendingImportSubject;if(pendingImportGrade&&!$('quiz-grade').value.trim())$('quiz-grade').value=pendingImportGrade;renderQuestionEditor();$('import-preview').classList.add('hidden');setImportStatus(`${draftQuestions.length} soal masuk ke editor. Periksa judul, kunci, dan isi soal, lalu klik “Simpan kuis online”.`,'success');$('quiz-title').focus();pendingImport=null}
 $('question-file').addEventListener('change',handleQuestionFile);$('apply-import').addEventListener('click',applyImportedQuestions);$('cancel-import').addEventListener('click',()=>{$('import-preview').classList.add('hidden');pendingImport=null;setImportStatus('Impor dibatalkan. Tidak ada soal yang diubah.','notice')});
-$('login-form').addEventListener('submit',login);$('logout-btn').addEventListener('click',logout);document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.tab)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.goto)));$('class-form').addEventListener('submit',createClass);$('student-form').addEventListener('submit',createStudent);$('seed-class3').addEventListener('click',seedClass3);$('reload-classes').addEventListener('click',loadAll);$('reload-quizzes').addEventListener('click',loadAll);$('reload-assignments').addEventListener('click',loadAll);$('reload-results').addEventListener('click',loadResults);$('quiz-form').addEventListener('submit',createQuiz);$('assignment-form').addEventListener('submit',createAssignment);$('add-question').addEventListener('click',()=>{draftQuestions=collectDraft();if(draftQuestions.length>=100)return toast('Maksimal 100 soal per kuis.');draftQuestions.push(emptyQuestion());renderQuestionEditor()});$('student-class').addEventListener('change',renderStudents);$('drive-connect-btn').addEventListener('click',connectGoogleDrive);$('drive-refresh-btn').addEventListener('click',()=>refreshDriveStatus());renderQuestionEditor();init();
+$('login-form').addEventListener('submit',login);$('logout-btn').addEventListener('click',logout);document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.tab)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.goto)));$('class-form').addEventListener('submit',createClass);$('student-form').addEventListener('submit',createStudent);$('seed-class3').addEventListener('click',seedClass3);$('reload-classes').addEventListener('click',loadAll);$('reload-quizzes').addEventListener('click',loadAll);$('reload-assignments').addEventListener('click',loadAll);$('reload-results').addEventListener('click',loadResults);$('quiz-form').addEventListener('submit',createQuiz);$('assignment-form').addEventListener('submit',createAssignment);$('assignment-deadline-enabled').addEventListener('change',syncAssignmentDeadline);$('cancel-assignment-edit').addEventListener('click',resetAssignmentForm);syncAssignmentDeadline();$('add-question').addEventListener('click',()=>{draftQuestions=collectDraft();if(draftQuestions.length>=100)return toast('Maksimal 100 soal per kuis.');draftQuestions.push(emptyQuestion());renderQuestionEditor()});$('student-class').addEventListener('change',renderStudents);$('drive-connect-btn').addEventListener('click',connectGoogleDrive);$('drive-refresh-btn').addEventListener('click',()=>refreshDriveStatus());renderQuestionEditor();init();
 })();
 </script>
 </body></html>
