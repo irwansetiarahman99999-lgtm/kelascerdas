@@ -141,7 +141,7 @@
   }
   #app-panel>.tabs.kc-sidebar .nav-caption{
     grid-column:1/-1;padding:8px 7px 2px;
-    color:#9eb4d0;font-size:12px!important;font-weight:900;letter-spacing:.9px
+    color:#9eb4d0;font-size:13px!important;font-weight:900;letter-spacing:.9px
   }
   #app-panel>.tabs.kc-sidebar .tab{min-width:0;justify-content:flex-start;text-align:left}
   #app-panel>.tabs.kc-sidebar .tab span{overflow-wrap:anywhere}
