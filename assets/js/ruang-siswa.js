@@ -82,7 +82,11 @@ async function lookup(e){
     $('student-name-field').classList.add('hidden');
     $('student-name').disabled=true;
     $('student-name').innerHTML='<option value="">Cari kode tugas terlebih dahulu</option>';
-    setMessage(err.message||'Gagal memuat tugas. Periksa kode dan koneksi internet.');
+    const rawMessage=String(err?.message||'');
+    const technicalError=/record\s+["'].*?["']\s+has no field|column .* does not exist|schema cache|function .* does not exist|permission denied for function/i.test(rawMessage);
+    setMessage(technicalError
+      ? 'Layanan data tugas sedang mengalami gangguan. Coba lagi sebentar atau hubungi guru dengan menyebutkan kode tugas.'
+      : (rawMessage||'Tugas belum dapat dimuat. Periksa kode dan koneksi internet.'));
   }finally{
     button.disabled=false;
     button.textContent=pendingActivity?'▶ Mulai tugas':'🔎 Cari tugas dan pilih nama';
