@@ -167,3 +167,63 @@
 #page-classes .kc-class-list-panel{min-width:0}
 @media(min-width:900px){#page-classes .kc-class-workspace{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#page-classes .kc-bulk-student-input{min-height:160px}#page-classes .kc-step-number{flex-basis:34px;height:34px}}
+
+
+/* Kelas & Siswa — compact horizontal workspace */
+@media screen{
+  #page-classes .kc-class-workspace{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    align-items:start;
+  }
+  #page-classes .kc-class-workspace>.panel{
+    min-width:0;
+    padding:18px!important;
+  }
+  #page-classes .kc-step-heading{margin-bottom:12px;gap:11px}
+  #page-classes .kc-step-heading .desc{font-size:15px!important}
+  #page-classes .kc-step-number{flex-basis:36px;height:36px}
+  #page-classes #class-form{gap:11px!important}
+  #page-classes #class-form>.row{align-items:start}
+  #page-classes #class-form .field{min-width:0}
+  #page-classes #class-form .btn{width:100%}
+  #page-classes #student-form{gap:11px!important;margin-top:8px!important}
+  #page-classes .kc-bulk-student-input{
+    min-height:128px;
+    height:128px;
+    resize:vertical;
+    line-height:1.5!important;
+    font-size:16px!important;
+  }
+  #page-classes .kc-bulk-helper-row{align-items:center}
+  #page-classes .kc-bulk-helper-row .helper{max-width:70%}
+  #page-classes .kc-student-nis-help{padding:10px 12px}
+  #page-classes .kc-student-nis-help summary{font-size:15px!important}
+  #page-classes .kc-class-list-panel .toolbar{align-items:center}
+  #page-classes #class-list,
+  #page-classes #student-list{
+    max-height:330px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:2px 5px 2px 0;
+    scrollbar-width:thin;
+    scrollbar-color:#426b99 #0a1c34;
+  }
+  #page-classes #class-list .list-item,
+  #page-classes #student-list .list-item{
+    padding:10px;
+    gap:9px;
+  }
+  #page-classes .kc-class-list-panel .list-actions{margin-top:7px}
+}
+@media(max-width:850px){
+  #page-classes .kc-class-workspace{grid-template-columns:1fr!important}
+  #page-classes .kc-bulk-student-input{min-height:150px;height:150px}
+  #page-classes #class-list,#page-classes #student-list{max-height:300px}
+}
+@media(min-width:851px) and (max-width:1100px){
+  #page-classes .kc-class-workspace{gap:12px}
+  #page-classes .kc-class-workspace>.panel{padding:15px!important}
+  #page-classes .kc-step-heading{gap:9px}
+}
