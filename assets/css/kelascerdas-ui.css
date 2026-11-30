@@ -342,3 +342,130 @@
     width:100%!important;height:155px!important;min-height:155px!important
   }
 }
+
+
+/* Exact layout requested: keep the left menu, make the work area one full-width column */
+@media screen and (min-width:851px){
+  .wrap:has(#page-classes.active){
+    width:100%!important;
+    max-width:none!important;
+    margin:0 auto!important;
+    padding:18px 24px!important;
+  }
+  #app-panel:not(.hidden):has(#page-classes.active){
+    display:grid!important;
+    grid-template-columns:250px minmax(0,1fr)!important;
+    column-gap:22px!important;
+    row-gap:0!important;
+    align-items:start!important;
+    width:100%!important;
+    max-width:none!important;
+  }
+  #app-panel:has(#page-classes.active)>.app-head{
+    grid-column:2!important;grid-row:1!important;
+    display:flex!important;width:100%!important;max-width:none!important;
+  }
+  #app-panel:has(#page-classes.active)>.tabs.kc-sidebar{
+    grid-column:1!important;grid-row:1 / span 3!important;
+    position:sticky!important;top:14px!important;
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    width:100%!important;min-height:calc(100vh - 135px)!important;
+    margin:0!important;
+  }
+  #app-panel:has(#page-classes.active)>.tabs.kc-sidebar .nav-caption{display:block!important}
+  #app-panel:has(#page-classes.active)>.tabs.kc-sidebar .tab,
+  #app-panel:has(#page-classes.active)>.tabs.kc-sidebar .tab-link{
+    width:100%!important;flex:0 0 auto!important;justify-content:flex-start!important;
+    white-space:normal!important
+  }
+  #app-panel:has(#page-classes.active)>.page{
+    grid-column:2!important;grid-row:2!important;
+    width:100%!important;max-width:none!important;min-width:0!important
+  }
+  #app-panel:has(#page-classes.active)>.panel-footer-bar{
+    grid-column:2!important;grid-row:3!important;width:100%!important
+  }
+
+  /* Four panels: one wide panel per row, never side-by-side */
+  #page-classes .kc-class-workspace{
+    display:flex!important;
+    flex-direction:column!important;
+    flex-wrap:nowrap!important;
+    align-items:stretch!important;
+    width:100%!important;
+    max-width:none!important;
+    gap:16px!important;
+  }
+  #page-classes .kc-class-workspace>.panel{
+    display:block!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+
+  /* All labels and fields flow from top to bottom, like one wide composer */
+  #page-classes #class-form,
+  #page-classes #class-form>.row,
+  #page-classes #student-form{
+    display:flex!important;
+    flex-direction:column!important;
+    flex-wrap:nowrap!important;
+    align-items:stretch!important;
+    width:100%!important;
+    gap:13px!important;
+  }
+  #page-classes #class-form>.field,
+  #page-classes #class-form>.row>.field,
+  #page-classes #student-form>.field{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    flex:0 0 auto!important;
+  }
+  #page-classes #class-form input,
+  #page-classes #class-form select,
+  #page-classes #student-form select,
+  #page-classes #student-form textarea{
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+  }
+  #page-classes #student-form .kc-bulk-student-input{
+    height:190px!important;
+    min-height:190px!important;
+    max-height:320px!important;
+    resize:vertical!important;
+  }
+  #page-classes #student-form>.kc-student-nis-help,
+  #page-classes #student-form>.notice,
+  #page-classes #student-form>button{
+    display:block!important;width:100%!important;max-width:none!important;
+  }
+  #page-classes #class-list,
+  #page-classes #student-list{
+    max-height:360px!important;overflow-y:auto!important
+  }
+}
+@media screen and (max-width:850px){
+  #page-classes .kc-class-workspace{
+    display:flex!important;flex-direction:column!important;
+    flex-wrap:nowrap!important;align-items:stretch!important;width:100%!important
+  }
+  #page-classes .kc-class-workspace>.panel{width:100%!important;max-width:none!important}
+  #page-classes #class-form,
+  #page-classes #class-form>.row,
+  #page-classes #student-form{
+    display:flex!important;flex-direction:column!important;
+    flex-wrap:nowrap!important;align-items:stretch!important;width:100%!important
+  }
+  #page-classes #class-form>.row>.field,
+  #page-classes #student-form>.field{width:100%!important}
+  #page-classes #class-form input,
+  #page-classes #class-form select,
+  #page-classes #student-form select,
+  #page-classes #student-form textarea{width:100%!important;max-width:none!important}
+}
