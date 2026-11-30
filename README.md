@@ -23,12 +23,14 @@ KelasCerdas adalah aplikasi kuis, tugas/PR, dan latihan Simulasi TKA dengan tema
 - Halaman siswa responsif untuk HP, timer per soal, dan penilaian berbobot poin di database.
 - Setelah jawaban berhasil terkirim, tampilan ulasan mengikuti kebijakan tiap tugas: kunci benar dan pembahasan bisa ditampilkan atau disembunyikan oleh guru.
 - Hasil siswa di panel guru.
+- Modul Administrasi & Remedial: profil sekolah, TP/KKM, pemetaan soal, bank soal remedial, diagnosis hasil per TP, dan impor siswa CSV.
 - Halaman Tentang berada di bagian paling bawah panel guru.
 
 ## Isi file
 
 - `index.html` — panel guru.
 - `student.html` — halaman peserta/siswa.
+- `remedial-admin.html` — administrasi TP/KKM, pemetaan, bank remedial, diagnosis, profil sekolah, dan impor siswa.
 - `about.html` — informasi aplikasi dan nama pembuat.
 - `config.js` — URL project dan publishable/anon key Supabase.
 - `supabase.sql` — tabel, aturan keamanan, dan fungsi database.
@@ -37,9 +39,9 @@ KelasCerdas adalah aplikasi kuis, tugas/PR, dan latihan Simulasi TKA dengan tema
 - `logo-kelascerdas.png` dan `logo-icon.png` — logo terpilih.
 - `MULAI_DI_SINI.txt` — panduan langkah demi langkah.
 
-## Status
+## Status deployment
 
-Paket ini **belum otomatis online**. Agar hasil siswa dari HP tersimpan pada database dan bisa dibaca guru dari komputer, pengelola perlu menyiapkan project Supabase satu kali dan menerbitkan file statis ke GitHub Pages. Jangan menaruh data pribadi siswa atau kunci rahasia di repository publik.
+Situs KelasCerdas sudah diterbitkan melalui GitHub Pages dan terhubung ke proyek Supabase yang sudah ada. Panel guru, ruang siswa, dan modul Administrasi & Remedial menggunakan `config.js` yang sudah tersimpan di repository. Jangan menimpa `config.js` atau menjalankan ulang migrasi awal pada proyek yang sudah aktif. Perubahan database lanjutan dilakukan melalui migrasi tambahan yang sesuai dengan skema aktif.
 
 Layanan pembaca Excel (SheetJS) dan Supabase JS dimuat dari CDN saat situs online. Jika CDN Excel tidak tersedia, impor CSV tetap disediakan sebagai alternatif. GitHub Pages adalah hosting statis, bukan database.
 
