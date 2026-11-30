@@ -152,3 +152,18 @@
   #app-panel .kc-head-actions{display:grid;grid-template-columns:1fr 1fr}
   #app-panel .kc-head-actions .btn:first-child{grid-column:1/-1}
 }
+
+/* Simple class setup and bulk student entry */
+#page-classes .kc-class-workspace{align-items:start}
+#page-classes .kc-step-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:16px}
+#page-classes .kc-step-heading h3{margin:0 0 3px}
+#page-classes .kc-step-heading .desc{margin:0}
+#page-classes .kc-step-number{display:flex;align-items:center;justify-content:center;flex:0 0 38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#1e65c6,#0987b7);color:#fff;font-size:18px;font-weight:950}
+#page-classes .kc-bulk-student-input{width:100%;min-height:190px;resize:vertical;white-space:pre-wrap;font-size:17px!important;line-height:1.65!important}
+#page-classes .kc-bulk-helper-row{align-items:center;justify-content:space-between;gap:8px}
+#page-classes .kc-student-nis-help{padding:12px 14px;border:1px solid #355779;border-radius:11px;background:#0a1c34}
+#page-classes .kc-student-nis-help summary{cursor:pointer;color:#dce9fb;font-weight:800;font-size:15px}
+#page-classes .kc-student-nis-help p{margin:9px 0 0}
+#page-classes .kc-class-list-panel{min-width:0}
+@media(min-width:900px){#page-classes .kc-class-workspace{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#page-classes .kc-bulk-student-input{min-height:160px}#page-classes .kc-step-number{flex-basis:34px;height:34px}}
