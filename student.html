@@ -127,7 +127,7 @@ function renderQuestion(){
   input.autocomplete='off';input.spellcheck=true;
   input.placeholder='Ketik jawaban singkat di sini…';
   input.value=typeof answers[idx]==='string'?answers[idx]:'';
-  input.disabled=questionExpired;
+  input.disabled=questionExpired;input.style.gridColumn='1 / -1';input.style.width='100%';input.style.padding='16px';
   input.addEventListener('input',()=>{answers[idx]=input.value;$('submit-btn').disabled=!allAnswered()});
   box.appendChild(input);
  }else{
