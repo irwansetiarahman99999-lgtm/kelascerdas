@@ -23,7 +23,7 @@ KelasCerdas adalah aplikasi kuis, tugas/PR, dan latihan Simulasi TKA dengan tema
 - Halaman siswa responsif untuk HP, timer per soal, dan penilaian berbobot poin di database.
 - Setelah jawaban berhasil terkirim, tampilan ulasan mengikuti kebijakan tiap tugas: kunci benar dan pembahasan bisa ditampilkan atau disembunyikan oleh guru.
 - Hasil siswa di panel guru.
-- Modul Administrasi & Remedial: profil sekolah, TP/KKM, pemetaan soal, bank soal remedial, diagnosis hasil per TP, dan impor siswa CSV.
+- Modul Administrasi & Remedial: profil sekolah, database siswa (nama, NIS, kelas), tambah/ubah/hapus, pencarian dan filter kelas, TP/KKM, pemetaan soal, bank soal remedial, diagnosis hasil per TP, dan impor siswa CSV.
 - Halaman Tentang berada di bagian paling bawah panel guru.
 
 ## Isi file
