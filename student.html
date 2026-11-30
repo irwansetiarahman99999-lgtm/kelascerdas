@@ -16,6 +16,20 @@ body{background:radial-gradient(ellipse at 12% 0%,#153c71 0,transparent 40%),rad
 .timer-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:9px 12px;background:#102541;border:1px solid #2b4568;border-radius:10px;color:#b7c8e0;font-size:12px}.timer-row strong{color:#f6d46d;font-variant-numeric:tabular-nums}.timer-row.urgent{border-color:#e85c68;background:#3b202d}.timer-row.urgent strong{color:#ffb3bb}.tka-body .timer-row{background:#202f45;border-color:#40546e}.tka-body .timer-row strong{color:#a9d5ff}
 
 .review-panel{margin-top:22px;text-align:left;border:1px solid #345174;background:#102541;border-radius:16px;padding:15px}.review-panel h3{margin:0;font-size:17px}.review-intro{margin:5px 0 13px;color:#b7c8e0;font-size:12px}.review-list{display:grid;gap:10px}.review-item{padding:12px;border-radius:12px;border:1px solid #355276;background:#142a46}.review-correct{border-left:4px solid #29c48a}.review-wrong{border-left:4px solid #e85c68}.review-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.review-status{font-size:11px;font-weight:900;color:#b7c8e0}.review-question{font-weight:900;margin:8px 0}.review-answer,.review-target,.review-explanation,.review-points{font-size:12px;line-height:1.6;margin:5px 0;color:#d4e3f7}.review-points{font-weight:900;color:#f6d46d}.review-explanation{padding:9px 10px;border-radius:9px;background:#0b1b31;border:1px solid #2b4568}.tka-body .review-panel{background:#18273b;border-color:#40546e}.tka-body .review-item{background:#202f45;border-color:#40546e}
+
+/* Keterbacaan ruang siswa: ukuran teks minimum 14px. */
+body{font-size:16px;line-height:1.6}
+button,input,select,textarea{font-size:16px}
+small,.brand small,.pill,.eyebrow,.lead,.field label,.msg,.notice,.mode,
+.q-meta,.footnote,.result p,.review-intro,.review-status,
+.review-answer,.review-target,.review-explanation,.review-points,
+.timer-row,.answer-hint{font-size:14px!important}
+.lead,.result p{font-size:15px!important;line-height:1.6}
+.field label{font-size:15px!important}
+.question{line-height:1.4}
+.answer{font-size:16px!important}
+.btn{font-size:16px!important}
+
 </style></head>
 <body><div class="wrap"><header class="top"><div class="brand"><img class="logo" src="logo-icon.png" alt="Logo KelasCerdas"><div><strong>KelasCerdas</strong><small>Belajar · Berlatih · Bertumbuh</small></div></div><span class="pill">RUANG SISWA</span></header>
 <section id="join-card" class="card"><span class="eyebrow">SELAMAT DATANG, SISWA!</span><h1>Siap mengerjakan kuis?</h1><p class="lead">Masukkan kode tugas dari guru, lalu pilih namamu dari daftar siswa kelas. Setelah selesai, hasil akan tersimpan dan dapat dilihat guru.</p><form id="join-form" class="form"><div class="field"><label for="code">Kode kuis / tugas</label><input id="code" class="input" maxlength="6" autocapitalize="characters" spellcheck="false" required placeholder="CONTOH: A7K4QP" style="font-weight:1000;letter-spacing:3px;text-transform:uppercase"></div><div id="student-name-field" class="field hidden"><label for="student-name">Pilih nama lengkap siswa</label><select id="student-name" class="input" disabled><option value="">Cari kode tugas terlebih dahulu</option></select></div><button class="btn" type="submit">🔎 Cari tugas dan pilih nama</button></form><div id="join-message" class="hidden"></div><div class="footnote">Pilih jawaban dengan teliti. Jangan tutup halaman sebelum jawaban dikirim.</div></section>
