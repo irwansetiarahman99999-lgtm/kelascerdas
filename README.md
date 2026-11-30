@@ -58,3 +58,10 @@ Layanan pembaca Excel (SheetJS) dan Supabase JS dimuat dari CDN saat situs onlin
 - `config.js` tetap menjadi satu-satunya berkas konfigurasi koneksi Supabase dan tidak diubah.
 
 Menu Data Siswa dan Import Siswa pada Administrasi digabung dalam satu area kerja. Impor massal tetap tersedia, berdampingan dengan pengelolaan data per siswa.
+
+ 
+## Workspace guru dua kolom
+
+Panel Guru menggunakan navigasi samping dengan alur Beranda, Persiapan, Buat & Kelola, Pelaksanaan & Hasil, Tindak Lanjut, lalu Pengaturan. Editor kuis dipisahkan dari Perpustakaan Kuis agar guru dapat membuat atau mengelola kuis tanpa panel yang terlalu padat. Database siswa, diagnosis TP, remedial, dan koneksi Supabase tetap menggunakan data serta fungsi yang sudah ada.
+
+Perbaikan database 30 November 2026 pada `get_public_activity` memastikan kolom `is_remedial` ikut dibaca sebelum dikembalikan pada aktivitas publik.
