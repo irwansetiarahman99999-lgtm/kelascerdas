@@ -341,7 +341,7 @@ async function saveSchoolProfile(e){
  try{
   const {data,error}=await db.from('school_profiles').upsert({owner_id:user.id,school_name,updated_at:new Date().toISOString()},{onConflict:'owner_id'}).select().single();
   if(error)throw error;
-  schoolProfile=data;renderSettings();renderLoginCards();
+  schoolProfile=data;loginCards=[];renderSettings();renderLoginCards();
   $('school-profile-status').textContent='Data sekolah berhasil disimpan. Nama ini digunakan sebagai kop kartu.';
   toast('Data sekolah tersimpan.');
  }catch(err){toast('Gagal menyimpan data sekolah: '+err.message)}
@@ -361,7 +361,7 @@ async function saveLoginActivityType(e){
    result=await db.from('login_card_activity_types').insert({owner_id:user.id,activity_name,event_password,session_label}).select().single();
   }
   if(result.error)throw result.error;
-  editingActivityTypeId=result.data.id;
+  editingActivityTypeId=result.data.id;loginCards=[];
   await loadAll();
   $('activity-type-edit').value=result.data.id;$('login-card-activity-type').value=result.data.id;
   loadActivityTypeForm();
@@ -390,6 +390,7 @@ function renderLoginStudentPicker(){
  const old=classSelect.value;
  classSelect.innerHTML='<option value="">Pilih kelas</option>'+classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
  if(classes.some(c=>c.id===old))classSelect.value=old;
+ if(!classSelect.value&&classes.length===1)classSelect.value=classes[0].id;
  const classId=classSelect.value;
  if(!classId){list.innerHTML='<div class="empty">Pilih kelas untuk memuat daftar siswa.</div>';$('login-card-select-all').checked=false;return}
  const selected=students.filter(s=>s.class_id===classId);
@@ -929,6 +930,7 @@ $('activity-type-edit').addEventListener('change',loadActivityTypeForm);
 $('delete-activity-type').addEventListener('click',deleteLoginActivityType);
 $('login-card-class').addEventListener('change',()=>{selectedLoginStudentIds.clear();loginCards=[];renderLoginStudentPicker();renderLoginCards()});
 $('login-card-select-all').addEventListener('change',e=>selectAllLoginStudents(e.target.checked));
+$('login-card-activity-type').addEventListener('change',()=>{loginCards=[];renderLoginCards()});
 $('generate-login-cards').addEventListener('click',generateLoginCards);
 $('print-login-cards').addEventListener('click',()=>{if(loginCards.length)window.print()});
 $('clear-login-cards').addEventListener('click',clearLoginCards);
