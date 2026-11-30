@@ -524,3 +524,112 @@
     justify-content:flex-start!important;gap:7px!important;margin-top:9px!important
   }
 }
+
+
+/* Consistent wide list rows across the rest of KelasCerdas */
+@media screen and (min-width:1001px){
+  /* Common card rows: keep the information left and the actions on the right */
+  #quiz-list .list-item,
+  #assignment-list .list-item,
+  #recent-assignments .list-item,
+  #objective-list .list-item,
+  #mapping-list .list-item,
+  #bank-list .list-item{
+    display:flex!important;
+    align-items:center!important;
+    width:100%!important;
+    gap:12px!important;
+  }
+
+  /* Quiz library */
+  #quiz-list .list-body{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) max-content!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    column-gap:22px!important;
+    row-gap:3px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  #quiz-list .list-body>strong{grid-column:1!important;grid-row:1!important}
+  #quiz-list .list-body>small{grid-column:1!important;grid-row:2!important}
+  #quiz-list .list-body>.list-actions{
+    grid-column:2!important;grid-row:1 / span 2!important;
+    align-self:center!important;justify-self:end!important;
+    display:flex!important;justify-content:flex-end!important;
+    flex-wrap:wrap!important;gap:7px!important;
+    margin:0!important;max-width:520px!important
+  }
+
+  /* Shared assignments: all details on the left, control buttons on the right */
+  #assignment-list .list-body{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(300px,max-content)!important;
+    grid-template-rows:auto auto auto auto!important;
+    align-items:center!important;
+    column-gap:22px!important;
+    row-gap:5px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  #assignment-list .list-body>strong{grid-column:1!important;grid-row:1!important}
+  #assignment-list .list-body>small{grid-column:1!important;grid-row:2!important}
+  #assignment-list .list-body>.mode-preview{grid-column:1!important;grid-row:3!important}
+  #assignment-list .list-body>.share-link{grid-column:1!important;grid-row:4!important;min-width:0!important}
+  #assignment-list .list-body>.list-actions{
+    grid-column:2!important;grid-row:1 / span 4!important;
+    align-self:center!important;justify-self:end!important;
+    display:flex!important;justify-content:flex-end!important;
+    align-items:center!important;flex-wrap:wrap!important;
+    gap:7px!important;margin:0!important;max-width:520px!important
+  }
+
+  /* Recent activity has a single action button outside the information block */
+  #recent-assignments .list-item>.list-body{min-width:0!important;flex:1 1 auto!important}
+  #recent-assignments .list-item>button{
+    flex:0 0 auto!important;align-self:center!important;
+    margin-left:auto!important;white-space:nowrap!important
+  }
+
+  /* Admin lists with a direct action button at the card's right edge */
+  #objective-list .list-item>.list-body,
+  #mapping-list .list-item>.list-body{
+    min-width:0!important;flex:1 1 auto!important
+  }
+  #objective-list .list-item>.mini,
+  #mapping-list .list-item>.mini{
+    flex:0 0 auto!important;align-self:center!important;
+    margin-left:auto!important;white-space:nowrap!important
+  }
+
+  /* Remedial bank: metadata left, enable/delete buttons right */
+  #bank-list .list-item>.list-body{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) max-content!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    column-gap:22px!important;
+    row-gap:3px!important;
+    width:100%!important;min-width:0!important
+  }
+  #bank-list .list-item>.list-body>strong{grid-column:1!important;grid-row:1!important}
+  #bank-list .list-item>.list-body>small{grid-column:1!important;grid-row:2!important}
+  #bank-list .list-item>.list-body>.row{
+    grid-column:2!important;grid-row:1 / span 2!important;
+    display:flex!important;justify-content:flex-end!important;
+    align-items:center!important;flex-wrap:wrap!important;gap:7px!important;
+    margin:0!important
+  }
+  #bank-list .list-item>.list-body>.row>*{flex:0 0 auto!important}
+}
+@media screen and (max-width:1000px){
+  #quiz-list .list-actions,
+  #assignment-list .list-actions,
+  #bank-list .list-item>.list-body>.row,
+  #objective-list .list-item>.mini,
+  #mapping-list .list-item>.mini{
+    justify-content:flex-end!important
+  }
+  #recent-assignments .list-item>button{margin-left:auto!important}
+}
