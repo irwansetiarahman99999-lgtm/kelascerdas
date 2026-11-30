@@ -81,3 +81,74 @@
 @media print{
   .tabs,.toast,.no-print{display:none!important}
 }
+
+
+/* Teacher workspace: a clear, compact left navigation and separate quiz library. */
+@media(min-width:851px){
+  #app-panel:not(.hidden){
+    display:grid;
+    grid-template-columns:250px minmax(0,1fr);
+    column-gap:22px;
+    row-gap:0;
+    align-items:start;
+  }
+  #app-panel>.app-head{grid-column:2;grid-row:1;min-width:0;margin:0 0 16px}
+  #app-panel>.tabs.kc-sidebar{
+    grid-column:1;grid-row:1 / span 3;
+    position:sticky;top:14px;align-self:start;
+    display:flex;flex-direction:column;align-items:stretch;
+    gap:5px!important;padding:13px!important;margin:0!important;
+    min-width:0;min-height:calc(100vh - 135px);
+    border-radius:18px;background:#0a1a30!important;
+    border:1px solid #29496f!important;box-shadow:0 12px 32px #02081735;
+  }
+  #app-panel>.tabs.kc-sidebar .nav-caption{
+    display:block;padding:12px 10px 5px;
+    color:#90a9c8;font-size:12px!important;font-weight:900;
+    letter-spacing:1px;line-height:1.2!important
+  }
+  #app-panel>.tabs.kc-sidebar .tab{
+    display:flex;align-items:center;justify-content:flex-start;
+    gap:13px;width:100%;min-height:46px;padding:10px 13px!important;
+    text-align:left;border:1px solid transparent;border-radius:11px;
+    background:transparent;color:#d9e7fa!important;
+    font-size:16px!important;font-weight:750!important;
+    white-space:normal;text-decoration:none
+  }
+  #app-panel>.tabs.kc-sidebar .tab span{flex:1;min-width:0}
+  #app-panel>.tabs.kc-sidebar .tab:hover{background:#132d4d!important;border-color:#31577f}
+  #app-panel>.tabs.kc-sidebar .tab.active{
+    background:#174f91!important;border-color:#347ac0!important;color:white!important;
+    box-shadow:inset 3px 0 #f5c451,0 5px 14px #031c3a55!important
+  }
+  #app-panel>.tabs.kc-sidebar .tab-primary{
+    background:linear-gradient(110deg,#2166c2,#087fae)!important;
+    color:white!important;border-color:#3987ca!important
+  }
+  #app-panel>.tabs.kc-sidebar .tab-primary:hover{filter:brightness(1.08)}
+  #app-panel>.page{grid-column:2;grid-row:2;min-width:0}
+  #app-panel>.panel-footer-bar{grid-column:2;grid-row:3;margin-top:18px}
+  #app-panel .kc-single-column{grid-template-columns:minmax(0,1fr)!important}
+  #app-panel .page-head{align-items:center}
+  #app-panel .page-head h2{font-size:28px}
+  #app-panel .kc-head-actions{align-items:center;justify-content:flex-end}
+}
+@media(max-width:850px){
+  #app-panel:not(.hidden){display:flex;flex-direction:column;gap:14px}
+  #app-panel>.tabs.kc-sidebar{
+    position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px!important;margin:0!important
+  }
+  #app-panel>.tabs.kc-sidebar .nav-caption{
+    grid-column:1/-1;padding:8px 7px 2px;
+    color:#9eb4d0;font-size:12px!important;font-weight:900;letter-spacing:.9px
+  }
+  #app-panel>.tabs.kc-sidebar .tab{min-width:0;justify-content:flex-start;text-align:left}
+  #app-panel>.tabs.kc-sidebar .tab span{overflow-wrap:anywhere}
+  #app-panel .kc-head-actions{width:100%;max-width:none!important}
+}
+@media(max-width:480px){
+  #app-panel>.tabs.kc-sidebar{grid-template-columns:1fr}
+  #app-panel .kc-head-actions{display:grid;grid-template-columns:1fr 1fr}
+  #app-panel .kc-head-actions .btn:first-child{grid-column:1/-1}
+}
