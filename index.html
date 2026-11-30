@@ -70,7 +70,7 @@
 <p class="helper" style="margin:9px 0 0">Pengaturan ini berlaku untuk semua siswa pada tugas. Nilai tetap tersimpan dan dapat dilihat guru meskipun hasil disembunyikan dari siswa.</p>
 </section>
 <div class="field"><label for="assignment-instructions">Petunjuk siswa</label><textarea id="assignment-instructions" class="input" rows="3" maxlength="500" placeholder="Kerjakan sendiri dan periksa kembali jawaban."></textarea></div><div class="row"><button id="cancel-assignment-edit" class="btn secondary hidden" type="button">Batal edit</button><button id="save-assignment-btn" class="btn" type="submit">🚀 Buat tugas & kode siswa</button></div></form></section><section class="panel"><div class="toolbar"><div><h3>🔗 Tugas yang dibagikan</h3><p class="desc" style="margin:3px 0 0">Salin tautan dan kirim ke grup kelas.</p></div><button id="reload-assignments" class="mini">↻ Segarkan</button></div><div id="assignment-list" class="list"><div class="empty">Belum ada tugas dibuat.</div></div><div id="share-notice" class="notice hidden" style="margin-top:14px"></div></section></div></section>
-<section id="page-results" class="page"><section class="panel"><div class="toolbar"><div><h3>🏆 Hasil pengerjaan siswa</h3><p class="desc" style="margin:3px 0 0">Nilai dikumpulkan dari perangkat siswa dan tersimpan online.</p></div><button id="reload-results" class="btn blue">↻ Muat ulang hasil</button></div><div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>Tugas</th><th>Kelas</th><th>Skor</th><th>Nilai</th><th>Waktu selesai</th></tr></thead><tbody id="results-body"><tr><td colspan="6" class="subtle">Belum ada hasil.</td></tr></tbody></table></div></section></section>
+<section id="page-results" class="page"><section class="panel"><div class="toolbar"><div><h3>🏆 Hasil pengerjaan siswa</h3><p class="desc" style="margin:3px 0 0">Lihat nilai yang masuk, unduh Excel, atau simpan arsipnya ke Google Drive.</p></div><div class="row kc-results-actions"><button id="reload-results" class="btn secondary">↻ Muat ulang</button><button id="download-results" class="btn blue">⬇ Unduh Excel</button><button id="save-results-drive" class="btn green">☁ Simpan ke Drive</button></div></div><div id="results-drive-status" class="notice hidden" role="status" aria-live="polite" style="margin:10px 0 14px"></div><div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>Tugas</th><th>Kelas</th><th>Skor</th><th>Nilai</th><th>Waktu selesai</th></tr></thead><tbody id="results-body"><tr><td colspan="6" class="subtle">Belum ada hasil.</td></tr></tbody></table></div></section></section>
 <section id="page-login-cards" class="page">
  <div class="grid2">
   <section id="login-card-editor-panel" class="panel login-card-panel">
@@ -149,14 +149,14 @@
       <p class="helper" style="margin-top:12px">KelasCerdas hanya meminta izin <b>drive.file</b>, bukan akses ke seluruh isi Drive. Persetujuan dilakukan langsung melalui halaman resmi Google.</p>
     </section>
     <section class="panel">
-      <h3>📁 Rencana penyimpanan</h3>
-      <p class="desc">Setelah akun berhasil tersambung, fitur pengelolaan berkas akan diaktifkan bertahap.</p>
+      <h3>📁 Arsip Google Drive</h3>
+      <p class="desc">Arsip rekap nilai Excel disimpan ke folder KelasCerdas/Rekap Nilai saat guru memilih Simpan ke Drive pada menu Hasil Siswa.</p>
       <div class="list">
         <div class="list-item"><div class="list-emoji">📚</div><div class="list-body"><strong>Materi pembelajaran</strong><small>PDF, dokumen, dan bahan ajar guru</small></div></div>
         <div class="list-item"><div class="list-emoji">📝</div><div class="list-body"><strong>Bank soal dan template</strong><small>Arsip soal dan lembar kerja</small></div></div>
         <div class="list-item"><div class="list-emoji">🗂️</div><div class="list-body"><strong>Arsip sekolah</strong><small>Dokumen pendukung dan cadangan</small></div></div>
       </div>
-      <div class="notice" style="margin-top:12px">Data kelas, siswa, kuis, dan nilai tetap berada di Supabase. Google Drive digunakan untuk menyimpan berkas.</div>
+      <div class="notice" style="margin-top:12px">Data operasional tetap dikelola di Supabase. Berkas arsip rekap nilai Excel disimpan di Google Drive sekolah.</div>
     </section>
   </div>
 </section>
