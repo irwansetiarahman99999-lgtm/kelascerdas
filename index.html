@@ -601,9 +601,9 @@ async function editStudent(id){
  const nis=nisRaw.trim();
  if(nis.length>32)return toast('Username/NIS maksimal 32 karakter.');
  if(nis&&students.some(x=>x.id!==id&&String(x.nis||'').trim().toLowerCase()===nis.toLowerCase()))return toast('Username/NIS tersebut sudah digunakan siswa lain.');
- const classOptions=classes.map((c,i)=>(i+1)+'. '+c.name).join('\\n');
+ const classOptions=classes.map((c,i)=>(i+1)+'. '+c.name).join('\n');
  const currentIndex=classes.findIndex(c=>c.id===student.class_id);
- const choice=window.prompt('Pilih nomor kelas untuk siswa ini:\\n'+classOptions+'\\nKosongkan untuk tetap di kelas sekarang.',String(currentIndex+1));
+ const choice=window.prompt('Pilih nomor kelas untuk siswa ini:\n'+classOptions+'\\nKosongkan untuk tetap di kelas sekarang.',String(currentIndex+1));
  if(choice===null)return;
  let class_id=student.class_id;
  if(choice.trim()){const n=Number(choice);if(!Number.isInteger(n)||n<1||n>classes.length)return toast('Nomor kelas tidak valid.');class_id=classes[n-1].id;}
