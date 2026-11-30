@@ -163,16 +163,24 @@ function renderReview(items){
   header.append(title,status);
   const question=document.createElement('p');question.className='review-question';question.textContent=item.text||q.text||'Pertanyaan';
   const selected=document.createElement('p');selected.className='review-answer';
-  const correct=document.createElement('p');correct.className='review-answer';
   if(item.answer_type==='text'){
    selected.textContent='Jawabanmu: '+(item.selected_text||'Tidak dijawab');
-   correct.textContent='Jawaban yang diharapkan: '+(item.correct_text||'Tidak tersedia');
   }else{
    selected.textContent='Jawabanmu: '+(Number(item.selected)>=0?(options[Number(item.selected)]||'Pilihan tidak ditemukan'):'Tidak dijawab');
-   correct.textContent='Jawaban benar: '+(options[Number(item.correct)]||'Tidak tersedia');
+  }
+  const hasCorrect=item.answer_type==='text'
+   ? typeof item.correct_text==='string'&&item.correct_text.length>0
+   : item.correct!==null&&item.correct!==undefined;
+  const correct=document.createElement('p');correct.className='review-answer';
+  if(hasCorrect){
+   correct.textContent=item.answer_type==='text'
+    ? 'Jawaban yang diharapkan: '+item.correct_text
+    : 'Jawaban benar: '+(options[Number(item.correct)]||'Tidak tersedia');
   }
   const points=document.createElement('p');points.className='review-points';points.textContent='Poin: '+(Number(item.earned)||0)+' / '+(Number(item.points)||1);
-  card.append(header,question,selected,correct,points);
+  card.append(header,question,selected);
+  if(hasCorrect)card.appendChild(correct);
+  card.appendChild(points);
   if(item.learning_target){const target=document.createElement('p');target.className='review-target';target.textContent='Tujuan Pembelajaran: '+item.learning_target;card.appendChild(target)}
   if(item.explanation){const explanation=document.createElement('p');explanation.className='review-explanation';explanation.textContent='Pembahasan: '+item.explanation;card.appendChild(explanation)}
   list.appendChild(card);
