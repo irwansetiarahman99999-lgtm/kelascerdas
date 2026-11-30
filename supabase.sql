@@ -1459,3 +1459,62 @@ grant execute on function public.submit_public_activity(text, text, jsonb, text)
 revoke all on function public.can_student_attempt(text, text) from public;
 grant execute on function public.can_student_attempt(text, text) to anon, authenticated;
 notify pgrst, 'reload schema';
+
+
+-- ============================================================
+-- DATABASE SEKOLAH, NIS SISWA, DAN PENGATURAN JENIS KEGIATAN
+-- Profil sekolah dan jenis kegiatan hanya dapat dikelola guru pemilik.
+-- Password pada jenis kegiatan adalah password sementara untuk kartu,
+-- bukan password akun pribadi siswa.
+-- ============================================================
+alter table public.students
+  add column if not exists nis text not null default '';
+alter table public.students
+  drop constraint if exists students_nis_length_check;
+alter table public.students
+  add constraint students_nis_length_check check (length(btrim(nis)) <= 32);
+create unique index if not exists students_owner_nis_unique
+  on public.students(owner_id, lower(btrim(nis)))
+  where btrim(nis) <> '';
+
+create table if not exists public.school_profiles (
+  owner_id uuid primary key references auth.users(id) on delete cascade,
+  school_name text not null check (length(btrim(school_name)) between 2 and 150),
+  updated_at timestamptz not null default now()
+);
+alter table public.school_profiles enable row level security;
+drop policy if exists school_profiles_owner_all on public.school_profiles;
+create policy school_profiles_owner_all on public.school_profiles
+  for all to authenticated
+  using (owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+revoke all on table public.school_profiles from anon, authenticated;
+grant select, insert, update, delete on table public.school_profiles to authenticated;
+
+create table if not exists public.login_card_activity_types (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  activity_name text not null check (length(btrim(activity_name)) between 2 and 150),
+  event_password text not null check (length(btrim(event_password)) between 1 and 80),
+  session_label text not null default 'Sesi 1' check (length(btrim(session_label)) between 1 and 80),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (owner_id, activity_name)
+);
+create index if not exists login_card_activity_types_owner_idx
+  on public.login_card_activity_types(owner_id, activity_name);
+alter table public.login_card_activity_types enable row level security;
+drop policy if exists login_card_activity_types_owner_all on public.login_card_activity_types;
+create policy login_card_activity_types_owner_all on public.login_card_activity_types
+  for all to authenticated
+  using (owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+revoke all on table public.login_card_activity_types from anon, authenticated;
+grant select, insert, update, delete on table public.login_card_activity_types to authenticated;
+
+-- Nama sekolah awal untuk pemilik kelas yang sudah terdaftar.
+insert into public.school_profiles(owner_id, school_name)
+select c.owner_id, 'SDN Barambai Kolam Kiri 5'
+from public.classes c
+group by c.owner_id
+on conflict (owner_id) do nothing;
