@@ -65,3 +65,8 @@ Menu Data Siswa dan Import Siswa pada Administrasi digabung dalam satu area kerj
 Panel Guru menggunakan navigasi samping dengan alur Beranda, Persiapan, Buat & Kelola, Pelaksanaan & Hasil, Tindak Lanjut, lalu Pengaturan. Editor kuis dipisahkan dari Perpustakaan Kuis agar guru dapat membuat atau mengelola kuis tanpa panel yang terlalu padat. Database siswa, diagnosis TP, remedial, dan koneksi Supabase tetap menggunakan data serta fungsi yang sudah ada.
 
 Perbaikan database 30 November 2026 pada `get_public_activity` memastikan kolom `is_remedial` ikut dibaca sebelum dikembalikan pada aktivitas publik.
+
+ 
+## Arsip rekap nilai ke Google Drive
+
+Pada menu Hasil Siswa, guru dapat mengunduh rekap dalam format Excel atau mengunggahnya ke folder Google Drive `KelasCerdas/Rekap Nilai`. Unggah menggunakan Edge Function `google-drive-oauth` dan refresh token yang disimpan terenkripsi di Supabase Vault. Token Google tidak dikirim ke browser.
