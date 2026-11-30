@@ -22,7 +22,7 @@
   }
   body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
   .brand p,.brand small{color:#c3d1e5!important}
-  .eyebrow{font-size:14px!important;letter-spacing:.8px}
+  .eyebrow{font-size:14px!important;letter-spacing:.8px;color:#f5c451!important}
   h1,h2,h3,h4{color:#f7faff}
   .desc,.helper,.muted,.lead{color:#c3d1e5!important}
   .tabs{gap:9px!important;padding:9px!important;background:#0b1b32!important;border:1px solid #29496f!important}
@@ -68,7 +68,7 @@
     .table-wrap{border-radius:10px}
   }
   @media(max-width:480px){
-    .tabs{grid-template-columns:1fr!important}
+    .tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
     .stats{grid-template-columns:1fr 1fr!important}
     .btn,button.btn,a.btn{width:100%}
     .auth-shell{padding:20px!important}
