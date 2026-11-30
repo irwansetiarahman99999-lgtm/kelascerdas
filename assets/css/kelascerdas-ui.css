@@ -469,3 +469,58 @@
   #page-classes #student-form select,
   #page-classes #student-form textarea{width:100%!important;max-width:none!important}
 }
+
+
+/* Class and student cards: details left, action buttons aligned at the right */
+@media screen and (min-width:1001px){
+  #page-classes #class-list .list-item,
+  #page-classes #student-list .list-item{
+    display:flex!important;
+    align-items:center!important;
+    width:100%!important;
+    gap:12px!important;
+    padding:12px 14px!important;
+  }
+  #page-classes #class-list .list-body,
+  #page-classes #student-list .list-body{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) max-content!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    column-gap:20px!important;
+    row-gap:2px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  #page-classes #class-list .list-body>strong,
+  #page-classes #student-list .list-body>strong{
+    grid-column:1!important;grid-row:1!important;min-width:0
+  }
+  #page-classes #class-list .list-body>small,
+  #page-classes #student-list .list-body>small{
+    grid-column:1!important;grid-row:2!important;min-width:0
+  }
+  #page-classes #class-list .list-body>.list-actions,
+  #page-classes #student-list .list-body>.list-actions{
+    grid-column:2!important;grid-row:1 / span 2!important;
+    align-self:center!important;justify-self:end!important;
+    display:flex!important;justify-content:flex-end!important;
+    align-items:center!important;flex-wrap:wrap!important;
+    gap:7px!important;margin:0!important;max-width:100%!important
+  }
+  #page-classes #class-list .list-actions .mini,
+  #page-classes #student-list .list-actions .mini{
+    white-space:nowrap!important
+  }
+}
+@media screen and (max-width:1000px){
+  #page-classes #class-list .list-body,
+  #page-classes #student-list .list-body{
+    display:block!important;min-width:0!important
+  }
+  #page-classes #class-list .list-actions,
+  #page-classes #student-list .list-actions{
+    display:flex!important;flex-wrap:wrap!important;
+    justify-content:flex-start!important;gap:7px!important;margin-top:9px!important
+  }
+}
