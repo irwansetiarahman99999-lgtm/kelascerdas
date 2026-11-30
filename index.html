@@ -288,7 +288,6 @@ function renderLoginCards(){
     <div class="login-ticket-row"><span class="login-ticket-key">Password</span><span class="login-ticket-colon">:</span><strong class="login-ticket-value">${esc(item.password)}</strong></div>
     <div class="login-ticket-row"><span class="login-ticket-key">Sesi</span><span class="login-ticket-colon">:</span><strong class="login-ticket-value"><span class="login-ticket-session">${esc(item.session)}</span></strong></div>
    </div>
-   <div class="login-ticket-number">Kartu ${i+1}</div>
    <button type="button" class="mini login-card-remove" data-remove-login-card="${i}">Hapus kartu ini</button>
   </article>`).join('')+'</div>';
  grid.querySelectorAll('[data-remove-login-card]').forEach(button=>button.addEventListener('click',()=>{
@@ -320,7 +319,7 @@ async function importLoginCards(e){
   const rows=parseCsvText(await file.text());
   if(!rows.length)throw new Error('File CSV kosong.');
   const headers=Object.keys(rows[0]||{}).map(normHead);
-  if(!headers.some(h=>['namapeserta','nama'].includes(h)))throw new Error('Kolom Nama Peserta tidak ditemukan. Unduh template terlebih dahulu.');
+  if(!headers.some(h=>['nama peserta','nama'].includes(h)))throw new Error('Kolom Nama Peserta tidak ditemukan. Unduh template terlebih dahulu.');
   const accepted=[],invalid=[];
   rows.forEach((row,i)=>{
    const item={
@@ -343,7 +342,7 @@ async function importLoginCards(e){
  }finally{e.target.value=''}
 }
 function downloadLoginTemplate(){
- const csv='Nama Peserta,Username/NIS,Password,Sesi\r\nContoh Nama,contoh123,ubahpassword,Sesi 1\r\n';
+ const csv='Nama Peserta,Username/NIS,Password,Sesi\r\n';
  const blob=new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='Template_Kartu_Login.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
