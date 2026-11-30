@@ -39,7 +39,7 @@
   <form id="class-form" class="stack">
     <div class="field"><label for="class-name">Nama kelas</label><input id="class-name" class="input" required maxlength="100" placeholder="Contoh: Kelas III"></div>
     <div class="row">
-      <div class="field"><label for="class-grade">Tingkat kelas</label><select id="class-grade" class="input"><option value="1">Kelas 1</option><option value="2">Kelas 2</option><option value="3" selected>Kelas 3</option><option value="4">Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option></select></div>
+      <div class="field"><label for="class-grade">Tingkat kelas</label><select id="class-grade" class="input"><optgroup label="SD / MI"><option value="1">Kelas 1</option><option value="2">Kelas 2</option><option value="3" selected>Kelas 3</option><option value="4">Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option></optgroup><optgroup label="SMP / MTs"><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></optgroup><optgroup label="SMA / MA / SMK"><option value="10">Kelas 10</option><option value="11">Kelas 11</option><option value="12">Kelas 12</option></optgroup></select></div>
       <div class="field"><label for="teacher-name">Wali kelas <span class="helper">(opsional)</span></label><input id="teacher-name" class="input" maxlength="120" placeholder="Nama guru"></div>
     </div>
     <button class="btn" type="submit">＋ Buat kelas</button>
@@ -50,7 +50,7 @@
   <div class="kc-step-heading"><span class="kc-step-number">2</span><div><h3>Tambahkan banyak siswa</h3><p class="desc">Tempel daftar nama sekaligus dari Excel atau ketik satu nama per baris.</p></div></div>
   <form id="student-form" class="stack" style="margin-top:12px">
     <div class="field"><label for="student-class">Masukkan ke kelas</label><select id="student-class" class="input" required><option value="">Buat atau pilih kelas terlebih dahulu</option></select></div>
-    <div class="field"><label for="student-bulk-names">Daftar nama siswa</label><textarea id="student-bulk-names" class="input kc-bulk-student-input" rows="7" maxlength="30000" placeholder="Contoh: Aisyah Putri&#10;Budi Santoso&#10;Citra Lestari"></textarea><div class="row kc-bulk-helper-row"><small class="helper">Satu baris untuk satu siswa. NIS boleh dikosongkan.</small><strong id="student-bulk-count" class="pill">0 nama</strong></div></div>
+    <div class="field"><label for="student-bulk-names">Daftar nama siswa</label><textarea id="student-bulk-names" class="input kc-bulk-student-input" rows="4" maxlength="30000" placeholder="Contoh: Aisyah Putri&#10;Budi Santoso&#10;Citra Lestari"></textarea><div class="row kc-bulk-helper-row"><small class="helper">Satu baris untuk satu siswa. NIS boleh dikosongkan.</small><strong id="student-bulk-count" class="pill">0 nama</strong></div></div>
     <details class="kc-student-nis-help"><summary>Bagaimana kalau sudah punya NIS?</summary><p class="helper">Tulis setelah nama dengan pemisah garis tegak, misalnya <b>Aisyah Putri | 00123</b>. Nama saja juga boleh; NIS dapat dilengkapi nanti.</p></details>
     <div id="student-bulk-status" class="notice" role="status" aria-live="polite">Pilih kelas, lalu tempel daftar nama siswa.</div>
     <button class="btn blue" type="submit">＋ Tambahkan semua siswa</button>
