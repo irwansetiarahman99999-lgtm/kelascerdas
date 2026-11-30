@@ -31,6 +31,13 @@ function setMessage(text,type='msg'){const el=$('join-message');el.className=typ
 function errorBox(text){$('quiz-error').textContent=text;$('quiz-error').classList.remove('hidden')}
 function freshToken(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)}
 function modeTka(){return activity?.display_mode==='tka'}
+function isAnswered(i){
+ if(timedOutQuestions.has(i))return true;
+ const q=activity?.questions?.[i],answer=answers[i];
+ if(q?.answer_type==='text')return typeof answer==='string'&&answer.trim().length>0;
+ return answer!==null&&answer!==undefined;
+}
+function allAnswered(){return Boolean(activity?.questions?.length)&&activity.questions.every((q,i)=>isAnswered(i))}
 async function lookup(e){
   e.preventDefault();
   if(!configured()){setMessage('Aplikasi belum dikonfigurasi oleh pengelola. Beri tahu guru.');return}
@@ -101,13 +108,77 @@ async function lookup(e){
 }
 function clearQuestionTimer(){if(timerHandle){clearInterval(timerHandle);timerHandle=null}timerIndex=-1;remainingSeconds=0}
 function showTimer(){const row=document.querySelector('.timer-row');$('timer-value').textContent=`${Math.max(0,remainingSeconds)} detik`;row?.classList.toggle('urgent',remainingSeconds<=5)}
-function ensureQuestionTimer(){if(timerIndex===idx&&timerHandle){showTimer();return}if(timedOutQuestions.has(idx)){remainingSeconds=0;timerIndex=idx;showTimer();return}clearQuestionTimer();timerIndex=idx;remainingSeconds=Math.max(5,Math.min(600,Number(activity.questions[idx]?.seconds)||30));showTimer();timerHandle=setInterval(()=>{remainingSeconds=Math.max(0,remainingSeconds-1);showTimer();if(remainingSeconds<=0){clearInterval(timerHandle);timerHandle=null;timedOutQuestions.add(idx);if(answers[idx]===null)answers[idx]=-1;if(idx<activity.questions.length-1){idx++;renderQuestion()}else{renderQuestion();errorBox('Waktu soal terakhir habis. Jawaban yang belum dipilih akan dikirim sebagai kosong; tekan “Kirim jawaban”.')}}},1000)}
+function ensureQuestionTimer(){if(timerIndex===idx&&timerHandle){showTimer();return}if(timedOutQuestions.has(idx)){remainingSeconds=0;timerIndex=idx;showTimer();return}clearQuestionTimer();timerIndex=idx;remainingSeconds=Math.max(5,Math.min(600,Number(activity.questions[idx]?.seconds)||30));showTimer();timerHandle=setInterval(()=>{remainingSeconds=Math.max(0,remainingSeconds-1);showTimer();if(remainingSeconds<=0){clearInterval(timerHandle);timerHandle=null;timedOutQuestions.add(idx);if(answers[idx]===null)answers[idx]=activity.questions[idx]?.answer_type==='text'?'':-1;if(idx<activity.questions.length-1){idx++;renderQuestion()}else{renderQuestion();errorBox('Waktu soal terakhir habis. Jawaban kosong akan dinilai salah; tekan “Kirim jawaban”.')}}},1000)}
 function start(){clearQuestionTimer();timedOutQuestions.clear();idx=0;answers=Array(activity.questions.length).fill(null);attemptToken=freshToken();document.body.classList.toggle('tka-body',modeTka());showOnly('quiz-card');renderQuestion()}
-function renderQuestion(){const q=activity.questions[idx];$('quiz-title').textContent=activity.title||activity.quiz_title||'Kuis';$('q-count').textContent=`Soal ${idx+1} dari ${activity.questions.length}`;$('progress-fill').style.width=((idx+1)/activity.questions.length*100)+'%';$('quiz-mode').textContent=modeTka()?'SIMULASI TKA':'MODE STANDAR';$('quiz-mode').classList.toggle('tka',modeTka());$('question-points').textContent=`Nilai soal ini: ${Number(q.points)||1} poin`;$('question-text').textContent=q.text||`Pertanyaan ${idx+1}`;const box=$('answers');box.innerHTML='';const questionExpired=timedOutQuestions.has(idx);(q.answers||[]).forEach((label,i)=>{if(!String(label??'').trim())return;const b=document.createElement('button');b.type='button';b.disabled=questionExpired;b.className='answer'+(answers[idx]===i?' selected':'');b.dataset.i=String(i);const letter=document.createElement('span');letter.className='letter';letter.textContent=letters[i];const text=document.createElement('span');text.textContent=label;b.append(letter,text);b.onclick=()=>{answers[idx]=i;renderQuestion()};box.appendChild(b)});$('previous-btn').classList.toggle('hidden',idx===0);const last=idx===activity.questions.length-1;$('next-btn').classList.toggle('hidden',last);$('submit-btn').classList.toggle('hidden',!last);$('submit-btn').disabled=answers.some(a=>a===null);$('answer-hint').textContent=questionExpired?'Waktu soal ini habis. Jawaban tidak bisa diubah lagi.':(modeTka()?'Simulasi ujian: jawaban dan nilai tidak ditampilkan sampai pengerjaan selesai.':'Pilih satu jawaban. Nilai ditampilkan setelah jawaban dikirim.');$('quiz-error').classList.add('hidden');ensureQuestionTimer()}
-function next(){if(answers[idx]===null){errorBox('Pilih satu jawaban sebelum melanjutkan.');return}if(idx<activity.questions.length-1){clearQuestionTimer();idx++;renderQuestion()}}
-async function submit(){clearQuestionTimer();if(answers.some(a=>a===null)){errorBox('Masih ada pertanyaan yang belum dijawab.');return}const btn=$('submit-btn');btn.disabled=true;btn.textContent='Mengirim jawaban…';try{const {data,error}=await db.rpc('submit_public_activity',{p_code:activity.code,p_student_name:activity.studentName,p_answers:answers,p_attempt_token:attemptToken});if(error)throw error;if(!data?.saved)throw new Error('Database belum mengonfirmasi penyimpanan hasil.');showResult(data)}catch(e){errorBox('Jawaban belum terkirim: '+(e.message||'koneksi bermasalah')+'. Periksa koneksi lalu coba lagi.')}finally{btn.disabled=false;btn.textContent='Kirim jawaban ✓'}}
+function renderQuestion(){
+ const q=activity.questions[idx];
+ $('quiz-title').textContent=activity.title||activity.quiz_title||'Kuis';
+ $('q-count').textContent=`Soal ${idx+1} dari ${activity.questions.length}`;
+ $('progress-fill').style.width=((idx+1)/activity.questions.length*100)+'%';
+ $('quiz-mode').textContent=modeTka()?'SIMULASI TKA':'MODE STANDAR';
+ $('quiz-mode').classList.toggle('tka',modeTka());
+ $('question-points').textContent=`Nilai soal ini: ${Number(q.points)||1} poin`;
+ $('question-text').textContent=q.text||`Pertanyaan ${idx+1}`;
+ const box=$('answers');box.innerHTML='';
+ const questionExpired=timedOutQuestions.has(idx);
+ if(q.answer_type==='text'){
+  const input=document.createElement('input');
+  input.type='text';input.className='input';input.maxLength=600;
+  input.autocomplete='off';input.spellcheck=true;
+  input.placeholder='Ketik jawaban singkat di sini…';
+  input.value=typeof answers[idx]==='string'?answers[idx]:'';
+  input.disabled=questionExpired;
+  input.addEventListener('input',()=>{answers[idx]=input.value;$('submit-btn').disabled=!allAnswered()});
+  box.appendChild(input);
+ }else{
+  (q.answers||[]).forEach((label,i)=>{
+   if(!String(label??'').trim())return;
+   const b=document.createElement('button');b.type='button';b.disabled=questionExpired;
+   b.className='answer'+(answers[idx]===i?' selected':'');b.dataset.i=String(i);
+   const letter=document.createElement('span');letter.className='letter';letter.textContent=letters[i];
+   const text=document.createElement('span');text.textContent=label;
+   b.append(letter,text);b.onclick=()=>{answers[idx]=i;renderQuestion()};box.appendChild(b);
+  });
+ }
+ $('previous-btn').classList.toggle('hidden',idx===0);
+ const last=idx===activity.questions.length-1;
+ $('next-btn').classList.toggle('hidden',last);
+ $('submit-btn').classList.toggle('hidden',!last);
+ $('submit-btn').disabled=!allAnswered();
+ $('answer-hint').textContent=questionExpired?'Waktu soal ini habis. Jawaban tidak bisa diubah lagi.':(q.answer_type==='text'?'Ketik jawaban singkat sesuai materi. Huruf besar/kecil dan spasi berlebih tidak memengaruhi pemeriksaan.':(modeTka()?'Simulasi ujian: jawaban dan nilai tidak ditampilkan sampai pengerjaan selesai.':'Pilih satu jawaban. Nilai ditampilkan setelah jawaban dikirim.'));
+ $('quiz-error').classList.add('hidden');ensureQuestionTimer();
+}
+function next(){if(!isAnswered(idx)){errorBox(activity.questions[idx]?.answer_type==='text'?'Isi jawaban singkat sebelum melanjutkan.':'Pilih satu jawaban sebelum melanjutkan.');return}if(idx<activity.questions.length-1){clearQuestionTimer();idx++;renderQuestion()}}
+async function submit(){clearQuestionTimer();if(!allAnswered()){errorBox('Masih ada pertanyaan yang belum dijawab.');return}const btn=$('submit-btn');btn.disabled=true;btn.textContent='Mengirim jawaban…';try{const {data,error}=await db.rpc('submit_public_activity',{p_code:activity.code,p_student_name:activity.studentName,p_answers:answers,p_attempt_token:attemptToken});if(error)throw error;if(!data?.saved)throw new Error('Database belum mengonfirmasi penyimpanan hasil.');showResult(data)}catch(e){errorBox('Jawaban belum terkirim: '+(e.message||'koneksi bermasalah')+'. Periksa koneksi lalu coba lagi.')}finally{btn.disabled=false;btn.textContent='Kirim jawaban ✓'}}
 function showResult(res){showOnly('result-card');const score=Number(res.score)||0,total=Number(res.total)||activity.questions.reduce((sum,q)=>sum+(Number(q.points)||1),0),percent=Number(res.percent)||0;$('result-emoji').textContent=percent>=90?'🏆':percent>=70?'🎉':'💪';$('result-title').textContent='Selesai, '+activity.studentName+'!';$('result-score').textContent=`${score}/${total} poin`;$('result-text').textContent=`Nilai kamu ${percent}/100. Terima kasih sudah mengerjakan ${activity.title||activity.quiz_title||'kuis'} dengan sungguh-sungguh.`;$('result-note').textContent=res.duplicate?'Hasil percobaan ini sebelumnya sudah tersimpan.':'Jawaban berhasil tersimpan di database online dan dapat dilihat guru.';renderReview(res.review||[])}
-function renderReview(items){const panel=$('review-panel'),list=$('review-list');list.innerHTML='';if(!Array.isArray(items)||!items.length){panel.classList.add('hidden');return}items.forEach(item=>{const number=Number(item.number)||1,q=activity.questions[number-1]||{},options=Array.isArray(q.answers)?q.answers:[];const card=document.createElement('article');card.className='review-item '+(item.is_correct?'review-correct':'review-wrong');const header=document.createElement('div');header.className='review-head';const title=document.createElement('strong');title.textContent='Soal '+number;const status=document.createElement('span');status.className='review-status';status.textContent=item.is_correct?'✓ Benar':'✕ Perlu dipelajari';header.append(title,status);const question=document.createElement('p');question.className='review-question';question.textContent=item.text||q.text||'Pertanyaan';const selected=document.createElement('p');selected.className='review-answer';selected.textContent='Jawabanmu: '+(Number(item.selected)>=0?(options[Number(item.selected)]||'Pilihan tidak ditemukan'):'Tidak dijawab');const correct=document.createElement('p');correct.className='review-answer';correct.textContent='Jawaban benar: '+(options[Number(item.correct)]||'Tidak tersedia');const points=document.createElement('p');points.className='review-points';points.textContent='Poin: '+(Number(item.earned)||0)+' / '+(Number(item.points)||1);card.append(header,question,selected,correct,points);if(item.learning_target){const target=document.createElement('p');target.className='review-target';target.textContent='Tujuan Pembelajaran: '+item.learning_target;card.appendChild(target)}if(item.explanation){const explanation=document.createElement('p');explanation.className='review-explanation';explanation.textContent='Pembahasan: '+item.explanation;card.appendChild(explanation)}list.appendChild(card)});panel.classList.remove('hidden')}
+function renderReview(items){
+ const panel=$('review-panel'),list=$('review-list');list.innerHTML='';
+ if(!Array.isArray(items)||!items.length){panel.classList.add('hidden');return}
+ items.forEach(item=>{
+  const number=Number(item.number)||1,q=activity.questions[number-1]||{},options=Array.isArray(q.answers)?q.answers:[];
+  const card=document.createElement('article');card.className='review-item '+(item.is_correct?'review-correct':'review-wrong');
+  const header=document.createElement('div');header.className='review-head';
+  const title=document.createElement('strong');title.textContent='Soal '+number;
+  const status=document.createElement('span');status.className='review-status';status.textContent=item.is_correct?'✓ Benar':'✕ Perlu dipelajari';
+  header.append(title,status);
+  const question=document.createElement('p');question.className='review-question';question.textContent=item.text||q.text||'Pertanyaan';
+  const selected=document.createElement('p');selected.className='review-answer';
+  const correct=document.createElement('p');correct.className='review-answer';
+  if(item.answer_type==='text'){
+   selected.textContent='Jawabanmu: '+(item.selected_text||'Tidak dijawab');
+   correct.textContent='Jawaban yang diharapkan: '+(item.correct_text||'Tidak tersedia');
+  }else{
+   selected.textContent='Jawabanmu: '+(Number(item.selected)>=0?(options[Number(item.selected)]||'Pilihan tidak ditemukan'):'Tidak dijawab');
+   correct.textContent='Jawaban benar: '+(options[Number(item.correct)]||'Tidak tersedia');
+  }
+  const points=document.createElement('p');points.className='review-points';points.textContent='Poin: '+(Number(item.earned)||0)+' / '+(Number(item.points)||1);
+  card.append(header,question,selected,correct,points);
+  if(item.learning_target){const target=document.createElement('p');target.className='review-target';target.textContent='Tujuan Pembelajaran: '+item.learning_target;card.appendChild(target)}
+  if(item.explanation){const explanation=document.createElement('p');explanation.className='review-explanation';explanation.textContent='Pembahasan: '+item.explanation;card.appendChild(explanation)}
+  list.appendChild(card);
+ });
+ panel.classList.remove('hidden');
+}
 function retry(){answers=Array(activity.questions.length).fill(null);attemptToken=freshToken();start()}
 function reset(){clearQuestionTimer();timedOutQuestions.clear();activity=null;pendingActivity=null;answers=[];attemptToken='';document.body.classList.remove('tka-body');showOnly('join-card');$('join-message').classList.add('hidden');$('student-name-field').classList.add('hidden');$('student-name').disabled=true;$('student-name').innerHTML='<option value="">Cari kode tugas terlebih dahulu</option>';const code=new URLSearchParams(location.search).get('code');$('code').value=code||''}
 $('join-form').addEventListener('submit',lookup);$('begin-btn').addEventListener('click',start);$('back-join').addEventListener('click',()=>showOnly('join-card'));$('previous-btn').addEventListener('click',()=>{if(idx>0){clearQuestionTimer();idx--;renderQuestion()}});$('next-btn').addEventListener('click',next);$('submit-btn').addEventListener('click',submit);$('retry-btn').addEventListener('click',retry);$('new-activity-btn').addEventListener('click',reset);$('code').addEventListener('input',()=>{$('code').value=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(pendingActivity&&pendingActivity.code!==$('code').value){pendingActivity=null;$('student-name-field').classList.add('hidden');$('student-name').disabled=true;$('student-name').innerHTML='<option value="">Cari kode tugas terlebih dahulu</option>';$('join-form').querySelector('button').textContent='🔎 Cari tugas dan pilih nama'}});const code=new URLSearchParams(location.search).get('code');if(code)$('code').value=code.toUpperCase();if(!configured())setMessage('Aplikasi belum dikonfigurasi oleh pengelola. Beri tahu guru.');
