@@ -232,7 +232,7 @@ function renderRecent(){const list=$('recent-assignments');if(!assignments.lengt
 async function copyText(s){try{await navigator.clipboard.writeText(s)}catch{const t=document.createElement('textarea');t.value=s;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}}
 
 const DRIVE_FUNCTION_URL=(cfg.supabaseUrl||'').replace(/\/$/,'')+'/functions/v1/google-drive-oauth';
-async function callDriveFunction(action){
+async function callDriveFunction(action,payload={}){
   if(!db)throw new Error('Koneksi database belum siap.');
   const {data,error}=await db.auth.getSession();
   if(error)throw error;
@@ -241,7 +241,7 @@ async function callDriveFunction(action){
   const response=await fetch(DRIVE_FUNCTION_URL,{
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'apikey':cfg.supabaseAnonKey},
-    body:JSON.stringify({action})
+    body:JSON.stringify({action,...payload})
   });
   const result=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(result.error||'Permintaan Google Drive gagal ('+response.status+').');
@@ -567,6 +567,88 @@ async function createAssignment(e){
   toast(wasEditing?'Tugas diperbarui.':'Tugas tersedia untuk siswa dari HP.');
  }catch(e){toast('Gagal menyimpan tugas: '+e.message)}
 }
+
+function getResultsExportRows(){
+ return submissions.map((s,index)=>{
+  const assignment=assignments.find(x=>x.id===s.assignment_id);
+  const classInfo=classes.find(x=>x.id===assignment?.class_id);
+  const quiz=quizzes.find(x=>x.id===assignment?.quiz_id);
+  return {
+   "No.":index+1,
+   "Nama Siswa":s.student_name||"",
+   "Nama Tugas":assignment?.title||"Tugas dihapus",
+   "Mata Pelajaran":quiz?.subject||"",
+   "Kelas":classInfo?.name||"",
+   "Skor":Number(s.score)||0,
+   "Skor Maksimal":Number(s.total)||0,
+   "Nilai":Number(s.percent)||0,
+   "Waktu Selesai":s.finished_at?new Date(s.finished_at).toLocaleString("id-ID"):""
+  };
+ });
+}
+function createResultsWorkbook(){
+ if(!window.XLSX)throw new Error("Fitur Excel belum siap. Muat ulang halaman lalu coba lagi.");
+ const rows=getResultsExportRows();
+ if(!rows.length)throw new Error("Belum ada hasil siswa untuk disimpan.");
+ const sheet=XLSX.utils.json_to_sheet(rows);
+ sheet["!cols"]=[{wch:7},{wch:30},{wch:30},{wch:22},{wch:18},{wch:12},{wch:16},{wch:12},{wch:24}];
+ const workbook=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(workbook,sheet,"Rekap Nilai");
+ return workbook;
+}
+function resultFileName(){
+ const now=new Date();
+ const pad=n=>String(n).padStart(2,"0");
+ return "KelasCerdas_Rekap_Nilai_"+now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())+"_"+pad(now.getHours())+pad(now.getMinutes())+".xlsx";
+}
+function downloadResultsExcel(){
+ try{
+  const workbook=createResultsWorkbook();
+  XLSX.writeFile(workbook,resultFileName());
+  toast("Rekap nilai berhasil diunduh.");
+ }catch(error){toast(error.message||"Rekap nilai belum dapat diunduh.");}
+}
+async function saveResultsToDrive(){
+ const button=$("save-results-drive"),status=$("results-drive-status");
+ if(!button||!status)return;
+ const oldText=button.textContent;
+ button.disabled=true;button.textContent="Menyimpan ke Drive…";
+ status.className="notice";status.textContent="Memeriksa koneksi Google Drive…";status.classList.remove("hidden");
+ try{
+  if(!db||!user)throw new Error("Silakan masuk ke Panel Guru terlebih dahulu.");
+  if(!window.XLSX)throw new Error("Fitur Excel belum siap. Muat ulang halaman lalu coba lagi.");
+  const connection=await callDriveFunction("status");
+  if(!connection.connected)throw new Error("Google Drive belum terhubung. Buka menu Google Drive dan hubungkan akun sekolah terlebih dahulu.");
+  if(!submissions.length)await loadResults();
+  const workbook=createResultsWorkbook();
+  const base64=XLSX.write(workbook,{bookType:"xlsx",type:"base64"});
+  const response=await callDriveFunction("upload_report",{
+   file_name:resultFileName(),
+   mime_type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   file_base64:base64
+  });
+  if(!response.saved)throw new Error("Google Drive belum mengonfirmasi penyimpanan berkas.");
+  status.className="success";
+  status.textContent="Berhasil disimpan di Google Drive: "+response.folder+"/"+response.file_name+". ";
+  if(response.web_view_link){
+   const link=document.createElement("a");
+   link.href=response.web_view_link;
+   link.target="_blank";link.rel="noopener noreferrer";
+   link.textContent="Buka berkas di Google Drive";
+   link.style.display="inline-block";link.style.marginLeft="8px";
+   link.style.fontWeight="800";
+   status.appendChild(link);
+  }
+  toast("Rekap nilai berhasil disimpan ke Google Drive.");
+ }catch(error){
+  status.className="error";
+  status.textContent=error.message||"Rekap nilai gagal disimpan ke Google Drive.";
+  toast(status.textContent);
+ }finally{
+  button.disabled=false;button.textContent=oldText;
+ }
+}
+
 async function loadResults(){if(!db||!user)return;const body=$('results-body');body.innerHTML='<tr><td colspan="6" class="subtle">Memuat hasil…</td></tr>';try{const {data,error}=await db.from('submissions').select('id,assignment_id,student_name,score,total,percent,finished_at').order('finished_at',{ascending:false}).limit(500);if(error)throw error;submissions=data||[];$('stat-submissions').textContent=submissions.length;if(!submissions.length){body.innerHTML='<tr><td colspan="6" class="subtle">Belum ada siswa mengumpulkan jawaban.</td></tr>';return}body.innerHTML=submissions.map(s=>{const a=assignments.find(x=>x.id===s.assignment_id);const cl=classes.find(c=>c.id===a?.class_id);return `<tr><td><strong>${esc(s.student_name)}</strong></td><td>${esc(a?.title||'Tugas dihapus')}</td><td>${esc(cl?.name||'—')}</td><td>${s.score}/${s.total}</td><td><span class="badge ${s.percent>=75?'b-green':s.percent>=50?'b-yellow':'b-pink'}">${s.percent}</span></td><td>${dateText(s.finished_at)}</td></tr>`}).join('')}catch(e){body.innerHTML=`<tr><td colspan="6" class="subtle">Gagal memuat hasil: ${esc(e.message)}</td></tr>`;toast('Gagal memuat hasil siswa.')}}
 let pendingImport=null,pendingImportTitle='',pendingImportSubject='',pendingImportGrade='';
 function normHead(v){return String(v??'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ')}
@@ -633,5 +715,5 @@ $('login-card-activity-type').addEventListener('change',()=>{loginCards=[];rende
 $('generate-login-cards').addEventListener('click',generateLoginCards);
 $('print-login-cards').addEventListener('click',()=>{if(loginCards.length)window.print()});
 $('clear-login-cards').addEventListener('click',clearLoginCards);
-$('login-form').addEventListener('submit',login);$('logout-btn').addEventListener('click',logout);document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.tab)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.goto)));$('class-form').addEventListener('submit',createClass);$('student-form').addEventListener('submit',createStudent);$('seed-class3').addEventListener('click',seedClass3);$('reload-classes').addEventListener('click',loadAll);$('reload-quizzes').addEventListener('click',loadAll);$('reload-assignments').addEventListener('click',loadAll);$('reload-results').addEventListener('click',loadResults);$('quiz-form').addEventListener('submit',createQuiz);$('bulk-select-all').addEventListener('change',()=>{if($('bulk-select-all').checked)selectedQuestionIndices=new Set(draftQuestions.map((q,i)=>i));else selectedQuestionIndices.clear();renderQuestionEditor()});$('bulk-points-enabled').addEventListener('change',()=>$('bulk-points').disabled=!$('bulk-points-enabled').checked);$('apply-bulk-question-settings').addEventListener('click',applyBulkQuestionSettings);$('cancel-quiz-edit').addEventListener('click',resetQuizEditor);$('assignment-form').addEventListener('submit',createAssignment);$('assignment-deadline-enabled').addEventListener('change',syncAssignmentDeadline);$('cancel-assignment-edit').addEventListener('click',resetAssignmentForm);syncAssignmentDeadline();$('add-question').addEventListener('click',()=>{draftQuestions=collectDraft();if(draftQuestions.length>=100)return toast('Maksimal 100 soal per kuis.');draftQuestions.push(emptyQuestion());renderQuestionEditor()});$('student-class').addEventListener('change',renderStudents);$('drive-connect-btn').addEventListener('click',connectGoogleDrive);$('drive-refresh-btn').addEventListener('click',()=>refreshDriveStatus());renderQuestionEditor();init();
+$('login-form').addEventListener('submit',login);$('logout-btn').addEventListener('click',logout);document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.tab)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.goto)));$('class-form').addEventListener('submit',createClass);$('student-form').addEventListener('submit',createStudent);$('seed-class3').addEventListener('click',seedClass3);$('reload-classes').addEventListener('click',loadAll);$('reload-quizzes').addEventListener('click',loadAll);$('reload-assignments').addEventListener('click',loadAll);$('reload-results').addEventListener('click',loadResults);$('download-results').addEventListener('click',downloadResultsExcel);$('save-results-drive').addEventListener('click',saveResultsToDrive);$('quiz-form').addEventListener('submit',createQuiz);$('bulk-select-all').addEventListener('change',()=>{if($('bulk-select-all').checked)selectedQuestionIndices=new Set(draftQuestions.map((q,i)=>i));else selectedQuestionIndices.clear();renderQuestionEditor()});$('bulk-points-enabled').addEventListener('change',()=>$('bulk-points').disabled=!$('bulk-points-enabled').checked);$('apply-bulk-question-settings').addEventListener('click',applyBulkQuestionSettings);$('cancel-quiz-edit').addEventListener('click',resetQuizEditor);$('assignment-form').addEventListener('submit',createAssignment);$('assignment-deadline-enabled').addEventListener('change',syncAssignmentDeadline);$('cancel-assignment-edit').addEventListener('click',resetAssignmentForm);syncAssignmentDeadline();$('add-question').addEventListener('click',()=>{draftQuestions=collectDraft();if(draftQuestions.length>=100)return toast('Maksimal 100 soal per kuis.');draftQuestions.push(emptyQuestion());renderQuestionEditor()});$('student-class').addEventListener('change',renderStudents);$('drive-connect-btn').addEventListener('click',connectGoogleDrive);$('drive-refresh-btn').addEventListener('click',()=>refreshDriveStatus());renderQuestionEditor();init();
 })();
