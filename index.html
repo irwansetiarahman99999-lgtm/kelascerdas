@@ -129,8 +129,12 @@ small,.helper,.subtle,.auth-note,.desc,.app-head p,.brand p,.pill,.tab,
  #app-panel>.page{display:none!important}
  #page-login-cards.page{display:block!important;margin:0!important;padding:0!important}
  #page-login-cards .grid2{display:block!important;margin:0!important;padding:0!important}
- #page-login-cards .login-card-panel{display:none!important}
+ #page-login-cards #login-card-editor-panel{display:none!important}
+ #page-login-cards #login-card-preview-panel{display:block!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
  #page-login-cards .login-card-preview{display:block!important;min-height:0!important}
+ #page-login-cards .login-card-remove{display:none!important}
+ #page-login-cards .toolbar{display:none!important}
+ #page-login-cards .login-card-actions{display:none!important}
  #page-login-cards .login-card-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4mm!important;align-items:stretch!important}
  #page-login-cards .login-ticket{background:#fff!important;color:#111!important;border:1.3px solid #243b57!important;border-radius:2mm!important;box-shadow:none!important;padding:4mm!important;min-height:60mm!important;gap:3mm!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #page-login-cards .login-ticket-head{padding-bottom:2.5mm}
@@ -192,7 +196,7 @@ small,.helper,.subtle,.auth-note,.desc,.app-head p,.brand p,.pill,.tab,
 <section id="page-results" class="page"><section class="panel"><div class="toolbar"><div><h3>🏆 Hasil pengerjaan siswa</h3><p class="desc" style="margin:3px 0 0">Nilai dikumpulkan dari perangkat siswa dan tersimpan online.</p></div><button id="reload-results" class="btn blue">↻ Muat ulang hasil</button></div><div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>Tugas</th><th>Kelas</th><th>Skor</th><th>Nilai</th><th>Waktu selesai</th></tr></thead><tbody id="results-body"><tr><td colspan="6" class="subtle">Belum ada hasil.</td></tr></tbody></table></div></section></section>
 <section id="page-login-cards" class="page">
  <div class="grid2">
-  <section class="panel login-card-panel">
+  <section id="login-card-editor-panel" class="panel login-card-panel">
    <h3>🎫 Pembuat Kartu Login</h3>
    <p class="desc">Buat kartu login sederhana untuk peserta. Isi hanya kop kegiatan, nama peserta, Username/NIS, password, dan sesi.</p>
    <div class="stack">
@@ -220,7 +224,7 @@ small,.helper,.subtle,.auth-note,.desc,.app-head p,.brand p,.pill,.tab,
    </div>
    <p id="login-card-status" class="helper">Data kartu hanya berada sementara di halaman ini dan tidak disimpan ke database.</p>
   </section>
-  <section class="panel login-card-panel">
+  <section id="login-card-preview-panel" class="panel login-card-panel">
    <div class="toolbar">
     <div><h3>🪪 Pratinjau kartu</h3><p id="login-card-count" class="desc" style="margin:3px 0 0">Belum ada peserta ditambahkan.</p></div>
    </div>
@@ -339,8 +343,8 @@ async function importLoginCards(e){
  }finally{e.target.value=''}
 }
 function downloadLoginTemplate(){
- const csv='Nama Peserta,Username/NIS,Password,Sesi\\r\\nContoh Nama,contoh123,ubahpassword,Sesi 1\\r\\n';
- const blob=new Blob(['\\uFEFF',csv],{type:'text/csv;charset=utf-8;'});
+ const csv='Nama Peserta,Username/NIS,Password,Sesi\r\nContoh Nama,contoh123,ubahpassword,Sesi 1\r\n';
+ const blob=new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='Template_Kartu_Login.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
