@@ -48,3 +48,13 @@ Layanan pembaca Excel (SheetJS) dan Supabase JS dimuat dari CDN saat situs onlin
 ## Keamanan
 
 `config.js` boleh berisi Project URL dan **publishable key** Supabase (atau anon/public key lama). Jangan pernah menaruh `secret` atau `service_role` key di halaman web. Pastikan SQL dijalankan dan Row Level Security aktif sebelum dipakai oleh siswa. Baca langkah konfigurasi pada `MULAI_DI_SINI.txt`.
+
+
+## Struktur teknis setelah perapian
+
+- `assets/css/kelascerdas-ui.css` — lapisan tampilan bersama: ukuran huruf, kontras, navigasi, tombol, tabel, dan responsivitas.
+- `assets/css/panel-guru.css`, `ruang-siswa.css`, `administrasi-remedial.css`, `tentang.css` — gaya khusus setiap halaman.
+- `assets/js/panel-guru.js`, `ruang-siswa.js`, `administrasi-remedial.js` — logika aplikasi dipisahkan dari HTML agar lebih mudah dirawat.
+- `config.js` tetap menjadi satu-satunya berkas konfigurasi koneksi Supabase dan tidak diubah.
+
+Menu Data Siswa dan Import Siswa pada Administrasi digabung dalam satu area kerja. Impor massal tetap tersedia, berdampingan dengan pengelolaan data per siswa.
