@@ -99,6 +99,51 @@ small,.helper,.subtle,.auth-note,.desc,.app-head p,.brand p,.pill,.tab,
  .slide-toggle:checked:before{transform:translateX(22px)}
 }
 
+
+/* ==========================================================
+   KARTU LOGIN — pratinjau dan cetak A4
+   ========================================================== */
+.divider-line{height:1px;background:#2b4568;margin:7px 0}
+.login-card-actions{margin:5px 0 14px}
+.login-card-preview{min-height:180px}
+.login-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.login-ticket{background:linear-gradient(145deg,#fff,#f3f7fc);color:#142b49;border:1.5px solid #1b3657;border-radius:13px;padding:16px;min-height:230px;display:flex;flex-direction:column;gap:13px;box-shadow:0 7px 18px #02081730;break-inside:avoid;page-break-inside:avoid}
+.login-ticket-head{display:grid;grid-template-columns:1fr;gap:4px;text-align:center;border-bottom:2px solid #203e60;padding:0 0 11px}
+.login-ticket-label{font-size:14px!important;font-weight:950;letter-spacing:1.5px;color:#1769a3}
+.login-ticket-kop{font-size:18px!important;font-weight:950;line-height:1.3;color:#132c4b;overflow-wrap:anywhere}
+.login-ticket-fields{display:grid;gap:11px;padding-top:2px}
+.login-ticket-row{display:grid;grid-template-columns:120px 10px minmax(0,1fr);gap:5px;align-items:start}
+.login-ticket-key{font-size:14px!important;font-weight:700;color:#4a5d75}
+.login-ticket-colon{font-size:15px;font-weight:700;color:#526882}
+.login-ticket-value{font-size:16px!important;font-weight:900;line-height:1.35;color:#102642;overflow-wrap:anywhere;word-break:break-word}
+.login-ticket-session{display:inline-flex;background:#e7f1fc;color:#174b7c;border:1px solid #bdd4ee;border-radius:7px;padding:3px 9px}
+.login-ticket-number{margin-top:auto;padding-top:8px;border-top:1px solid #d4dce7;color:#60738c;font-size:12px;text-align:right}
+@media(max-width:850px){.login-card-grid{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important;min-width:0!important}
+ body{font-size:12pt!important}
+ .wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
+ .topbar,.tabs,.app-head,.foot,.panel-footer-bar,#auth-panel,.toast{display:none!important}
+ #app-panel{display:block!important;margin:0!important;padding:0!important}
+ #app-panel>.page{display:none!important}
+ #page-login-cards.page{display:block!important;margin:0!important;padding:0!important}
+ #page-login-cards .grid2{display:block!important;margin:0!important;padding:0!important}
+ #page-login-cards .login-card-panel{display:none!important}
+ #page-login-cards .login-card-preview{display:block!important;min-height:0!important}
+ #page-login-cards .login-card-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4mm!important;align-items:stretch!important}
+ #page-login-cards .login-ticket{background:#fff!important;color:#111!important;border:1.3px solid #243b57!important;border-radius:2mm!important;box-shadow:none!important;padding:4mm!important;min-height:60mm!important;gap:3mm!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #page-login-cards .login-ticket-head{padding-bottom:2.5mm}
+ #page-login-cards .login-ticket-label{font-size:10pt!important}
+ #page-login-cards .login-ticket-kop{font-size:12pt!important}
+ #page-login-cards .login-ticket-fields{gap:2.7mm}
+ #page-login-cards .login-ticket-row{grid-template-columns:28mm 3mm minmax(0,1fr);gap:1mm}
+ #page-login-cards .login-ticket-key{font-size:9.5pt!important}
+ #page-login-cards .login-ticket-colon{font-size:10pt!important}
+ #page-login-cards .login-ticket-value{font-size:11pt!important}
+ #page-login-cards .login-ticket-number{font-size:8pt!important}
+}
+
 </style>
 </head>
 <body>
@@ -107,7 +152,7 @@ small,.helper,.subtle,.auth-note,.desc,.app-head p,.brand p,.pill,.tab,
 <section id="auth-panel" class="auth-shell"><img class="login-logo" src="logo-kelascerdas.png" alt="Logo KelasCerdas — Belajar, Berlatih, Bertumbuh"><span class="eyebrow">AREA GURU</span><h2>Selamat datang, Guru!</h2><p>Masuk untuk membuat kuis, menugaskan PR, dan melihat hasil siswa dari semua perangkat.</p><form id="login-form" class="form-grid"><div class="field"><label for="email">Email guru</label><input id="email" class="input" type="email" autocomplete="username" required placeholder="nama@sekolah.id"></div><div class="field"><label for="password">Kata sandi</label><input id="password" class="input" type="password" autocomplete="current-password" minlength="8" required placeholder="Kata sandi akun guru"></div><button class="btn" type="submit">🔐 Masuk ke Panel Guru</button></form><div id="auth-message" class="auth-note" style="margin-top:14px">Akun guru dibuat oleh administrator di Supabase. Siswa tidak perlu akun untuk mengerjakan tugas. Jika belum mengisi `config.js`, hubungkan proyek database terlebih dahulu.</div></section>
 <main id="app-panel" class="hidden">
 <div class="app-head"><div><span class="eyebrow">PANEL PENGELOLAAN PEMBELAJARAN</span><h2>Halo, Guru! 👋</h2><p>Buat aktivitas dan pantau hasil siswa yang mengerjakan melalui HP masing-masing.</p></div><div class="row" style="max-width:300px"><span id="logged-email" class="pill"></span><button id="logout-btn" class="btn secondary">Keluar</button></div></div>
-<nav class="tabs" aria-label="Menu guru"><button class="tab active" data-tab="dashboard">🏠 Beranda</button><button class="tab" data-tab="classes">👥 Kelas & siswa</button><button class="tab" data-tab="quizzes">📘 Buat kuis</button><button class="tab" data-tab="assignments">📝 Tugas / PR</button><button class="tab" data-tab="results">🏆 Hasil siswa</button><button class="tab" data-tab="drive">☁ Google Drive</button></nav>
+<nav class="tabs" aria-label="Menu guru"><button class="tab active" data-tab="dashboard">🏠 Beranda</button><button class="tab" data-tab="classes">👥 Kelas & siswa</button><button class="tab" data-tab="quizzes">📘 Buat kuis</button><button class="tab" data-tab="assignments">📝 Tugas / PR</button><button class="tab" data-tab="results">🏆 Hasil siswa</button><button class="tab" data-tab="login-cards">🎫 Kartu Login</button><button class="tab" data-tab="drive">☁ Google Drive</button></nav>
 <section id="page-dashboard" class="page active"><div class="stats"><div class="stat"><span class="stat-icon" style="background:#482543">🧩</span><div><strong id="stat-quizzes">0</strong><small>Kuis tersimpan</small></div></div><div class="stat"><span class="stat-icon" style="background:#193e61">🏫</span><div><strong id="stat-classes">0</strong><small>Kelas</small></div></div><div class="stat"><span class="stat-icon" style="background:#194738">👧</span><div><strong id="stat-students">0</strong><small>Siswa terdaftar</small></div></div><div class="stat"><span class="stat-icon" style="background:#4a3919">🏆</span><div><strong id="stat-submissions">0</strong><small>Hasil masuk</small></div></div></div><div class="grid2"><section class="panel"><h3>🚀 Mulai dalam 3 langkah</h3><p class="desc">Tidak perlu menghafal menu. Ikuti urutan berikut.</p><div class="stack"><button class="btn secondary" data-goto="classes">1️⃣ Siapkan kelas & siswa</button><button class="btn" data-goto="quizzes">2️⃣ Buat dan simpan kuis</button><button class="btn blue" data-goto="assignments">3️⃣ Buat tugas & bagikan tautan</button><button class="btn green" data-goto="results">📊 Lihat hasil siswa</button></div><div class="notice" style="margin-top:15px">Siswa membuka tautan yang dibagikan, memasukkan nama dan kode tugas, lalu mengirim jawaban. Nilai dihitung di database sehingga kunci jawaban tidak dikirim ke perangkat siswa.</div></section><section class="panel"><div class="toolbar"><div><h3>📌 Tugas terbaru</h3><p class="desc" style="margin:3px 0 0">Kode yang bisa dibagikan ke siswa.</p></div><button class="mini" data-goto="assignments">Lihat semua</button></div><div id="recent-assignments" class="list"><div class="empty">Belum ada tugas.</div></div></section></div></section>
 <section id="page-classes" class="page"><div class="grid2"><section class="panel"><h3>🏫 Tambah kelas</h3><p class="desc">Data disimpan ke database online.</p><form id="class-form" class="stack"><div class="field"><label for="class-name">Nama kelas</label><input id="class-name" class="input" required maxlength="100" placeholder="Contoh: Kelas III"></div><div class="row"><div class="field"><label for="class-grade">Tingkat kelas</label><select id="class-grade" class="input"><option value="1">Kelas 1</option><option value="2">Kelas 2</option><option value="3" selected>Kelas 3</option><option value="4">Kelas 4</option><option value="5">Kelas 5</option><option value="6">Kelas 6</option></select></div><div class="field"><label for="teacher-name">Nama guru / wali kelas</label><input id="teacher-name" class="input" maxlength="120" placeholder="Nama guru"></div></div><button class="btn" type="submit">＋ Simpan kelas</button></form><hr style="border:0;border-top:1px solid #40395c;margin:20px 0"><h3>✨ Mulai cepat: Kelas III</h3><p class="desc">Buat kelas III dengan satu klik. Nama siswa dimasukkan setelah masuk aplikasi agar data anak tidak tertanam di kode situs publik.</p><button id="seed-class3" class="btn yellow">＋ Buat Kelas III</button></section><section class="panel"><div class="toolbar"><div><h3>👥 Daftar kelas</h3><p class="desc" style="margin:3px 0 0">Pilih kelas untuk melihat atau menambah siswa.</p></div><button id="reload-classes" class="mini">↻ Segarkan</button></div><div id="class-list" class="list"><div class="empty">Memuat kelas…</div></div><hr style="border:0;border-top:1px solid #40395c;margin:18px 0"><h3>➕ Tambah siswa</h3><form id="student-form" class="stack" style="margin-top:10px"><div class="field"><label for="student-class">Pilih kelas</label><select id="student-class" class="input" required><option value="">Pilih kelas</option></select></div><div class="field"><label for="student-name">Nama siswa</label><input id="student-name" class="input" required maxlength="120" placeholder="Nama lengkap siswa"></div><button class="btn blue" type="submit">＋ Tambahkan siswa</button></form><div id="student-list" class="list" style="margin-top:14px"></div></section></div></section>
 <section id="page-quizzes" class="page"><div class="grid2"><section class="panel"><h3>📘 Editor kuis</h3><p class="desc">UNGGAH SEKALI, SOAL LANGSUNG MASUK. Atur jumlah pilihan dan poin secara massal, lalu simpan. Setiap soal tetap bisa diedit satu per satu.</p><div class="panel" style="padding:14px;margin:0 0 14px;background:#0d2038;border-color:#315578;box-shadow:none"><div class="toolbar" style="margin-bottom:8px"><div><strong>LANGKAH 1 · 📥 Unggah soal</strong><p class="desc" style="margin:3px 0 0">Pilih file Excel/CSV. Jika valid, soal langsung dimuat ke editor tanpa tombol tambahan.</p></div></div><div class="row"><a class="btn secondary" href="Template_Soal_KelasCerdas.xlsx" download>⬇ Template Excel (PG)</a><a class="btn secondary" href="Template_Soal_KelasCerdas.csv" download>⬇ Template CSV (PG + isian)</a></div><div class="field" style="margin-top:10px"><label for="question-file">Pilih berkas soal (.xlsx, .xls, .csv)</label><input id="question-file" class="input" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div><p class="helper" style="margin:0">File yang valid langsung masuk ke editor. Jika ada kesalahan, aplikasi hanya menampilkan baris yang perlu diperbaiki. Template CSV mendukung pilihan ganda dan isian.</p><div id="import-status" class="notice hidden" style="margin-top:10px"></div><div id="import-preview" class="hidden" style="margin-top:10px"><div id="import-summary" class="notice"></div><div class="table-wrap" style="margin-top:9px"><table style="min-width:490px"><thead><tr><th>No.</th><th>Pertanyaan</th><th>Kunci</th><th>Status</th></tr></thead><tbody id="import-preview-body"></tbody></table></div><div class="row" style="margin-top:10px"><button id="apply-import" class="btn green" type="button">Gunakan soal ini</button><button id="cancel-import" class="btn secondary" type="button">Batalkan</button></div></div></div><form id="quiz-form" class="stack"><div class="field"><label for="quiz-title">Judul kuis</label><input id="quiz-title" class="input" required maxlength="150" placeholder="Contoh: Siklus pada Makhluk Hidup"></div><div class="row"><div class="field"><label for="quiz-subject">Mata pelajaran (opsional)</label><input id="quiz-subject" class="input" maxlength="80" placeholder="Contoh: IPA"></div><div class="field"><label for="quiz-grade">Kelas target (opsional)</label><input id="quiz-grade" class="input" maxlength="30" placeholder="Contoh: III"></div></div><section id="bulk-question-panel" class="notice" style="margin:12px 0;padding:15px;border:2px solid #168fbd;background:linear-gradient(135deg,#102f50,#10243e);box-shadow:0 8px 25px #02081766">
@@ -145,6 +190,50 @@ small,.helper,.subtle,.auth-note,.desc,.app-head p,.brand p,.pill,.tab,
 </section>
 <div class="field"><label for="assignment-instructions">Petunjuk siswa</label><textarea id="assignment-instructions" class="input" rows="3" maxlength="500" placeholder="Kerjakan sendiri dan periksa kembali jawaban."></textarea></div><div class="row"><button id="cancel-assignment-edit" class="btn secondary hidden" type="button">Batal edit</button><button id="save-assignment-btn" class="btn" type="submit">🚀 Buat tugas & kode siswa</button></div></form></section><section class="panel"><div class="toolbar"><div><h3>🔗 Tugas yang dibagikan</h3><p class="desc" style="margin:3px 0 0">Salin tautan dan kirim ke grup kelas.</p></div><button id="reload-assignments" class="mini">↻ Segarkan</button></div><div id="assignment-list" class="list"><div class="empty">Belum ada tugas dibuat.</div></div><div id="share-notice" class="notice hidden" style="margin-top:14px"></div></section></div></section>
 <section id="page-results" class="page"><section class="panel"><div class="toolbar"><div><h3>🏆 Hasil pengerjaan siswa</h3><p class="desc" style="margin:3px 0 0">Nilai dikumpulkan dari perangkat siswa dan tersimpan online.</p></div><button id="reload-results" class="btn blue">↻ Muat ulang hasil</button></div><div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>Tugas</th><th>Kelas</th><th>Skor</th><th>Nilai</th><th>Waktu selesai</th></tr></thead><tbody id="results-body"><tr><td colspan="6" class="subtle">Belum ada hasil.</td></tr></tbody></table></div></section></section>
+<section id="page-login-cards" class="page">
+ <div class="grid2">
+  <section class="panel login-card-panel">
+   <h3>🎫 Pembuat Kartu Login</h3>
+   <p class="desc">Buat kartu login sederhana untuk peserta. Isi hanya kop kegiatan, nama peserta, Username/NIS, password, dan sesi.</p>
+   <div class="stack">
+    <div class="field">
+     <label for="login-card-kop">Kop / Nama lembaga atau kegiatan</label>
+     <input id="login-card-kop" class="input" maxlength="120" value="TES KEMAMPUAN AKADEMIK 2026" placeholder="Contoh: TES KEMAMPUAN AKADEMIK 2026">
+    </div>
+    <form id="login-card-form" class="stack">
+     <div class="field"><label for="login-card-name">Nama peserta</label><input id="login-card-name" class="input" maxlength="120" required placeholder="Nama lengkap peserta"></div>
+     <div class="field"><label for="login-card-username">Username / NIS</label><input id="login-card-username" class="input" maxlength="80" required placeholder="Masukkan username atau NIS"></div>
+     <div class="field"><label for="login-card-password">Password</label><input id="login-card-password" class="input" maxlength="80" required placeholder="Masukkan password"></div>
+     <div class="field"><label for="login-card-session">Sesi</label><input id="login-card-session" class="input" maxlength="80" required placeholder="Contoh: Sesi 1"></div>
+     <button class="btn" type="submit">＋ Tambahkan peserta</button>
+    </form>
+   </div>
+   <div class="divider-line"></div>
+   <h3>📥 Masukkan banyak peserta</h3>
+   <p class="desc">Unggah file CSV dengan kolom Nama Peserta, Username/NIS, Password, dan Sesi. Template tersedia di bawah.</p>
+   <div class="row">
+    <button id="download-login-template" class="btn secondary" type="button">⬇ Template CSV</button>
+   </div>
+   <div class="field">
+    <label for="login-card-file">Unggah data peserta (.csv)</label>
+    <input id="login-card-file" class="input" type="file" accept=".csv,text/csv">
+   </div>
+   <p id="login-card-status" class="helper">Data kartu hanya berada sementara di halaman ini dan tidak disimpan ke database.</p>
+  </section>
+  <section class="panel login-card-panel">
+   <div class="toolbar">
+    <div><h3>🪪 Pratinjau kartu</h3><p id="login-card-count" class="desc" style="margin:3px 0 0">Belum ada peserta ditambahkan.</p></div>
+   </div>
+   <div class="row login-card-actions">
+    <button id="print-login-cards" class="btn blue" type="button" disabled>🖨 Cetak kartu</button>
+    <button id="clear-login-cards" class="btn red" type="button" disabled>Kosongkan daftar</button>
+   </div>
+   <div id="login-card-preview" class="login-card-preview">
+    <div class="empty">Kartu yang dibuat akan tampil di sini. Tambahkan data peserta atau unggah CSV.</div>
+   </div>
+  </section>
+ </div>
+</section>
 <section id="page-drive" class="page">
   <div class="grid2">
     <section class="panel">
@@ -177,7 +266,89 @@ small,.helper,.subtle,.auth-note,.desc,.app-head p,.brand p,.pill,.tab,
 <script>
 (() => {
 'use strict';
-const $=id=>document.getElementById(id);const cfg=window.KELASCERDAS_CONFIG||{};let db=null,user=null,classes=[],students=[],quizzes=[],assignments=[],submissions=[],draftQuestions=[emptyQuestion()],editingQuizId=null,editingAssignmentId=null,selectedQuestionIndices=new Set();
+const $=id=>document.getElementById(id);let loginCards=[];const cfg=window.KELASCERDAS_CONFIG||{};let db=null,user=null,classes=[],students=[],quizzes=[],assignments=[],submissions=[],draftQuestions=[emptyQuestion()],editingQuizId=null,editingAssignmentId=null,selectedQuestionIndices=new Set();
+function renderLoginCards(){
+ const grid=$('login-card-preview');
+ const count=loginCards.length;
+ $('login-card-count').textContent=count?count+' kartu siap dicetak.':'Belum ada peserta ditambahkan.';
+ $('print-login-cards').disabled=count===0;
+ $('clear-login-cards').disabled=count===0;
+ if(!count){grid.innerHTML='<div class="empty">Kartu yang dibuat akan tampil di sini. Tambahkan data peserta atau unggah CSV.</div>';return}
+ const kop=$('login-card-kop').value.trim()||'KARTU LOGIN';
+ grid.innerHTML='<div class="login-card-grid">'+loginCards.map((item,i)=>`
+  <article class="login-ticket">
+   <header class="login-ticket-head"><span class="login-ticket-label">KARTU LOGIN</span><strong class="login-ticket-kop">${esc(kop)}</strong></header>
+   <div class="login-ticket-fields">
+    <div class="login-ticket-row"><span class="login-ticket-key">Nama Peserta</span><span class="login-ticket-colon">:</span><strong class="login-ticket-value">${esc(item.name)}</strong></div>
+    <div class="login-ticket-row"><span class="login-ticket-key">Username / NIS</span><span class="login-ticket-colon">:</span><strong class="login-ticket-value">${esc(item.username)}</strong></div>
+    <div class="login-ticket-row"><span class="login-ticket-key">Password</span><span class="login-ticket-colon">:</span><strong class="login-ticket-value">${esc(item.password)}</strong></div>
+    <div class="login-ticket-row"><span class="login-ticket-key">Sesi</span><span class="login-ticket-colon">:</span><strong class="login-ticket-value"><span class="login-ticket-session">${esc(item.session)}</span></strong></div>
+   </div>
+   <div class="login-ticket-number">Kartu ${i+1}</div>
+   <button type="button" class="mini login-card-remove" data-remove-login-card="${i}">Hapus kartu ini</button>
+  </article>`).join('')+'</div>';
+ grid.querySelectorAll('[data-remove-login-card]').forEach(button=>button.addEventListener('click',()=>{
+  const i=Number(button.dataset.removeLoginCard);
+  if(!Number.isInteger(i)||i<0||i>=loginCards.length)return;
+  loginCards.splice(i,1);renderLoginCards();
+ }));
+}
+function addLoginCard(e){
+ e.preventDefault();
+ const item={
+  name:$('login-card-name').value.trim(),
+  username:$('login-card-username').value.trim(),
+  password:$('login-card-password').value.trim(),
+  session:$('login-card-session').value.trim()
+ };
+ if(Object.values(item).some(v=>!v))return toast('Lengkapi Nama Peserta, Username/NIS, Password, dan Sesi.');
+ loginCards.push(item);
+ $('login-card-form').reset();
+ $('login-card-name').focus();
+ renderLoginCards();
+ toast('Kartu peserta berhasil ditambahkan.');
+}
+async function importLoginCards(e){
+ const file=e.target.files?.[0];if(!file)return;
+ const status=$('login-card-status');status.textContent='Membaca data peserta…';
+ try{
+  if(!/\.csv$/i.test(file.name))throw new Error('Gunakan file CSV dari template Kartu Login.');
+  const rows=parseCsvText(await file.text());
+  if(!rows.length)throw new Error('File CSV kosong.');
+  const headers=Object.keys(rows[0]||{}).map(normHead);
+  if(!headers.some(h=>['namapeserta','nama'].includes(h)))throw new Error('Kolom Nama Peserta tidak ditemukan. Unduh template terlebih dahulu.');
+  const accepted=[],invalid=[];
+  rows.forEach((row,i)=>{
+   const item={
+    name:String(valByAlias(row,['Nama Peserta','Nama'])).trim(),
+    username:String(valByAlias(row,['Username/NIS','Username','NIS'])).trim(),
+    password:String(valByAlias(row,['Password','Kata Sandi'])).trim(),
+    session:String(valByAlias(row,['Sesi','Session','Gelombang'])).trim()
+   };
+   if(!item.name&&!item.username&&!item.password&&!item.session)return;
+   if(Object.values(item).some(v=>!v))invalid.push(i+2);
+   else accepted.push(item);
+  });
+  if(!accepted.length)throw new Error('Tidak ada baris lengkap. Isi semua kolom untuk setiap peserta.');
+  loginCards.push(...accepted);renderLoginCards();
+  status.textContent=accepted.length+' peserta berhasil dimuat'+(invalid.length?'; '+invalid.length+' baris dilewati karena ada kolom kosong.':'')+'. Data hanya sementara di halaman ini.';
+  toast(accepted.length+' kartu peserta ditambahkan.');
+ }catch(err){
+  status.textContent=err.message||'File CSV tidak dapat dibaca.';
+  toast(status.textContent);
+ }finally{e.target.value=''}
+}
+function downloadLoginTemplate(){
+ const csv='Nama Peserta,Username/NIS,Password,Sesi\\r\\nContoh Nama,contoh123,ubahpassword,Sesi 1\\r\\n';
+ const blob=new Blob(['\\uFEFF',csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Template_Kartu_Login.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function clearLoginCards(){
+ if(!loginCards.length)return;
+ if(!window.confirm('Kosongkan semua kartu peserta yang sedang dibuat?'))return;
+ loginCards=[];renderLoginCards();$('login-card-status').textContent='Daftar kartu dikosongkan.';
+}
 function emptyQuestion(){return{text:'',answer_type:'choice',answers:['','','',''],correct:0,correct_text:'',seconds:30,points:1,learning_target:'',explanation:''}}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add('hidden'),3600)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -636,6 +807,12 @@ function renderImportPreview(result,fileName){pendingImport=result.questions;pen
 async function handleQuestionFile(e){const file=e.target.files?.[0];if(!file)return;$('import-preview').classList.add('hidden');pendingImport=null;setImportStatus('Membaca file…');try{let rows=[];if(/\.csv$/i.test(file.name)){rows=parseCsvText(await file.text())}else{if(!window.XLSX)throw new Error('Pembaca Excel belum tersedia. Coba unggah ulang setelah halaman dimuat, atau gunakan Template CSV.');const buf=await file.arrayBuffer();const book=XLSX.read(buf,{type:'array'});const sheet=book.Sheets[book.SheetNames[0]];if(!sheet)throw new Error('Sheet soal tidak ditemukan.');rows=XLSX.utils.sheet_to_json(sheet,{defval:'',raw:false})}if(!rows.length)throw new Error('File kosong atau baris judul tidak ditemukan. Gunakan template KelasCerdas.');const first=Object.keys(rows[0]||{}).map(normHead);if(!first.some(k=>['pertanyaan','soal','teks pertanyaan'].includes(k)))throw new Error('Kolom “Pertanyaan” tidak ditemukan. Gunakan judul kolom pada template KelasCerdas.');if(rows.length>101)throw new Error('File memuat lebih dari 100 baris data. Bagi menjadi beberapa kuis.');const result=validateImportedRows(rows);renderImportPreview(result,file.name);if(result.errors.length===0&&result.questions.length>0){const total=result.questions.length;applyImportedQuestions();setImportStatus('✅ '+total+' soal berhasil dimuat ke editor. Sekarang centang soal yang ingin diatur massal, lalu tekan Simpan kuis online.','success');$('bulk-question-panel').scrollIntoView({behavior:'smooth',block:'start'});toast(total+' soal berhasil dimuat otomatis.');}else{$('import-preview').scrollIntoView({behavior:'smooth',block:'center'});}}catch(err){setImportStatus(err.message||'File gagal dibaca. Periksa formatnya.','error');$('import-preview').classList.add('hidden')}finally{e.target.value=''}}
 function applyImportedQuestions(){if(!pendingImport?.length)return;editingQuizId=null;selectedQuestionIndices.clear();$('quiz-form').querySelector('button[type=submit]').textContent='💾 Simpan kuis online';$('cancel-quiz-edit').classList.add('hidden');draftQuestions=pendingImport.map(q=>({...q,answers:[...q.answers]}));if(!$('quiz-title').value.trim())$('quiz-title').value=pendingImportTitle||'Kuis hasil impor';if(pendingImportSubject&&!$('quiz-subject').value.trim())$('quiz-subject').value=pendingImportSubject;if(pendingImportGrade&&!$('quiz-grade').value.trim())$('quiz-grade').value=pendingImportGrade;renderQuestionEditor();$('import-preview').classList.add('hidden');setImportStatus(`${draftQuestions.length} soal masuk ke editor dan masih bisa diubah satu per satu. Setelah selesai, klik “Simpan kuis online”.`,'success');$('quiz-title').focus();pendingImport=null}
 $('question-file').addEventListener('change',handleQuestionFile);$('apply-import').addEventListener('click',applyImportedQuestions);$('cancel-import').addEventListener('click',()=>{$('import-preview').classList.add('hidden');pendingImport=null;setImportStatus('Impor dibatalkan. Tidak ada soal yang diubah.','notice')});
+$('login-card-form').addEventListener('submit',addLoginCard);
+$('login-card-file').addEventListener('change',importLoginCards);
+$('download-login-template').addEventListener('click',downloadLoginTemplate);
+$('print-login-cards').addEventListener('click',()=>{if(loginCards.length)window.print()});
+$('clear-login-cards').addEventListener('click',clearLoginCards);
+$('login-card-kop').addEventListener('input',()=>{if(loginCards.length)renderLoginCards()});
 $('login-form').addEventListener('submit',login);$('logout-btn').addEventListener('click',logout);document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.tab)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.goto)));$('class-form').addEventListener('submit',createClass);$('student-form').addEventListener('submit',createStudent);$('seed-class3').addEventListener('click',seedClass3);$('reload-classes').addEventListener('click',loadAll);$('reload-quizzes').addEventListener('click',loadAll);$('reload-assignments').addEventListener('click',loadAll);$('reload-results').addEventListener('click',loadResults);$('quiz-form').addEventListener('submit',createQuiz);$('bulk-select-all').addEventListener('change',()=>{if($('bulk-select-all').checked)selectedQuestionIndices=new Set(draftQuestions.map((q,i)=>i));else selectedQuestionIndices.clear();renderQuestionEditor()});$('bulk-points-enabled').addEventListener('change',()=>$('bulk-points').disabled=!$('bulk-points-enabled').checked);$('apply-bulk-question-settings').addEventListener('click',applyBulkQuestionSettings);$('cancel-quiz-edit').addEventListener('click',resetQuizEditor);$('assignment-form').addEventListener('submit',createAssignment);$('assignment-deadline-enabled').addEventListener('change',syncAssignmentDeadline);$('cancel-assignment-edit').addEventListener('click',resetAssignmentForm);syncAssignmentDeadline();$('add-question').addEventListener('click',()=>{draftQuestions=collectDraft();if(draftQuestions.length>=100)return toast('Maksimal 100 soal per kuis.');draftQuestions.push(emptyQuestion());renderQuestionEditor()});$('student-class').addEventListener('change',renderStudents);$('drive-connect-btn').addEventListener('click',connectGoogleDrive);$('drive-refresh-btn').addEventListener('click',()=>refreshDriveStatus());renderQuestionEditor();init();
 })();
 </script>
