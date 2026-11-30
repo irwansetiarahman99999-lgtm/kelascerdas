@@ -230,96 +230,101 @@
 
 
 
-/* Wide workspace: panels use the available screen width; form fields remain vertical */
-@media screen and (min-width:1400px){
-  .wrap{
-    width:100%!important;
-    max-width:min(1800px,calc(100vw - 56px))!important;
-    padding-left:28px!important;
-    padding-right:28px!important;
-  }
-}
+
+/* Final requested layout: full-width panels stacked top-to-bottom */
 @media screen and (min-width:851px){
-  #app-panel>.app-head .kc-head-actions{
+  .wrap:has(#page-classes.active){
+    width:100%!important;
     max-width:none!important;
-    width:auto!important;
-    flex:0 0 auto!important;
-    flex-wrap:nowrap!important;
+    margin:0!important;
+    padding:18px 24px!important;
+  }
+  #app-panel:has(#page-classes.active)>.app-head{
     align-items:center!important;
+    gap:14px!important;
+    margin-bottom:12px!important;
   }
-  #app-panel>.app-head .kc-head-actions>.btn{
-    flex:0 0 auto!important;
-    width:auto!important;
-    white-space:nowrap!important;
+  #app-panel:has(#page-classes.active)>.app-head>div:first-child{min-width:0}
+  #app-panel:has(#page-classes.active)>.app-head .kc-head-actions{
+    width:auto!important;max-width:none!important;flex:0 0 auto!important;
+    flex-wrap:nowrap!important;align-items:center!important;gap:10px!important
   }
-  #app-panel>.app-head .kc-head-actions>.pill{
-    flex:0 1 auto!important;
-    max-width:320px;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    white-space:nowrap;
+  #app-panel:has(#page-classes.active)>.app-head .kc-head-actions>.btn{
+    flex:0 0 auto!important;width:auto!important;white-space:nowrap!important
   }
+  #app-panel:has(#page-classes.active)>.app-head .kc-head-actions>.pill{
+    display:inline-flex!important;max-width:330px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap
+  }
+  #app-panel:has(#page-classes.active)>.tabs.kc-sidebar{min-height:calc(100vh - 100px)}
+  #page-classes .page-head{margin-bottom:14px!important}
   #page-classes .kc-class-workspace{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    align-items:start;
-  }
-  #page-classes #class-form{
-    display:grid!important;
-    grid-template-columns:1fr!important;
-    gap:12px!important;
-  }
-  #page-classes #class-form>.row{
-    display:flex!important;
-    gap:12px!important;
-  }
-  #page-classes #class-form>.row>.field{
-    flex:1 1 0!important;
-    min-width:0;
-  }
-  #page-classes #student-form{
     display:grid!important;
     grid-template-columns:minmax(0,1fr)!important;
-    gap:12px!important;
+    gap:14px!important;
+    align-items:stretch!important;
+  }
+  #page-classes .kc-class-workspace>.panel{
+    width:100%!important;min-width:0;padding:18px!important
+  }
+  #page-classes .kc-step-heading{margin-bottom:12px!important}
+  #page-classes #class-form{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important
+  }
+  #page-classes #class-form>.row{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important
+  }
+  #page-classes #class-form>.field,
+  #page-classes #class-form>.row>.field{width:100%;min-width:0}
+  #page-classes #class-form>.btn{width:100%!important}
+  #page-classes #student-form{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important
   }
   #page-classes #student-form>.field,
   #page-classes #student-form>.field:first-child,
   #page-classes #student-form>.field:nth-child(2){
-    grid-column:1!important;
-    grid-row:auto!important;
+    width:100%!important;grid-column:1!important;grid-row:auto!important
   }
   #page-classes #student-form .kc-bulk-student-input{
-    width:100%!important;
-    height:150px!important;
-    min-height:150px!important;
-    max-height:240px;
+    width:100%!important;height:170px!important;min-height:170px!important;
+    max-height:280px;resize:vertical
   }
   #page-classes #student-form .kc-bulk-helper-row{
-    display:flex!important;
-    justify-content:space-between;
-    align-items:center;
-  }
-  #page-classes #student-form .kc-bulk-helper-row .helper{
-    max-width:75%;
+    display:flex!important;justify-content:space-between!important;
+    align-items:center!important
   }
   #page-classes #student-form>.kc-student-nis-help,
   #page-classes #student-form>.notice,
-  #page-classes #student-form>button{
-    grid-column:1!important;
-  }
+  #page-classes #student-form>button{grid-column:1!important}
   #page-classes #class-list,
   #page-classes #student-list{
-    max-height:280px!important;
+    max-height:300px!important;overflow-y:auto!important
   }
 }
 @media screen and (min-width:851px) and (max-width:1100px){
-  #page-classes .kc-class-workspace{grid-template-columns:1fr!important}
+  .wrap:has(#page-classes.active){padding:14px!important}
+  #app-panel:has(#page-classes.active){grid-template-columns:220px minmax(0,1fr);column-gap:14px}
+  #page-classes .kc-class-workspace>.panel{padding:14px!important}
 }
 @media screen and (max-width:850px){
-  .wrap{width:100%!important;max-width:100%!important}
-  #page-classes .kc-class-workspace{grid-template-columns:1fr!important}
-  #page-classes #class-form{display:grid!important;grid-template-columns:1fr!important}
-  #page-classes #class-form>.row{display:flex!important;flex-wrap:wrap}
-  #page-classes #student-form{display:grid!important;grid-template-columns:1fr!important}
+  .wrap:has(#page-classes.active){
+    width:100%!important;max-width:100%!important;margin:0!important;
+    padding:12px!important
+  }
+  #page-classes .kc-class-workspace{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important
+  }
+  #page-classes #class-form,
+  #page-classes #class-form>.row,
+  #page-classes #student-form{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:11px!important
+  }
   #page-classes #student-form>.field{grid-column:1!important;grid-row:auto!important}
-  #page-classes #student-form .kc-bulk-student-input{height:150px!important;min-height:150px!important}
+  #page-classes #student-form .kc-bulk-student-input{
+    width:100%!important;height:155px!important;min-height:155px!important
+  }
 }
