@@ -1,0 +1,157 @@
+
+:root{--bg:#141326;--panel:#201d3b;--panel2:#292448;--line:#3d375d;--ink:#f8f5ff;--muted:#bbb4d7;--pink:#ff3da8;--purple:#8b5cf6;--blue:#2888f5;--teal:#00b8ad;--yellow:#ffbd27;--red:#f0527f;--green:#30d69b;--shadow:0 18px 55px #08071355}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 8% 0%,#352052 0,transparent 35%),radial-gradient(ellipse at 100% 18%,#123c54 0,transparent 28%),var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:#8ac8ff}.hidden{display:none!important}.wrap{max-width:1250px;margin:auto;padding:22px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.logo{width:47px;height:47px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--purple) 54%,var(--blue));font-size:25px;box-shadow:0 8px 25px #b92a9740}.brand h1{font-size:20px;margin:0;font-weight:950;letter-spacing:-.5px}.brand p{margin:0;color:var(--muted);font-size:12px}.pill{border:1px solid #5c507f;background:#27213f;border-radius:999px;padding:7px 11px;font-size:12px;color:#dcd3ff}.auth-shell{max-width:500px;margin:7vh auto;background:linear-gradient(145deg,#292447,#1c1933);border:1px solid var(--line);border-radius:25px;padding:28px;box-shadow:var(--shadow)}.auth-shell h2{font-size:27px;line-height:1.15;margin:8px 0}.auth-shell>p{color:var(--muted);margin:0 0 22px}.form-grid{display:grid;gap:13px}.field{display:grid;gap:6px}.field label{font-weight:800;font-size:12px;color:#ddd6f5}.input{width:100%;background:#17152a;border:1px solid #4a4368;border-radius:12px;padding:12px 13px;color:#fff;outline:none;min-width:0}.input:focus{border-color:#b58bff;box-shadow:0 0 0 3px #8b5cf625}.input::placeholder{color:#9189b0}.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:900;color:white;background:linear-gradient(110deg,var(--pink),#b54cf1);box-shadow:0 7px 18px #9c277d26}.btn:hover{filter:brightness(1.09)}.btn.secondary{background:#34304e;border:1px solid #51486f;box-shadow:none}.btn.blue{background:linear-gradient(110deg,#268df8,#1cb9ce)}.btn.green{background:linear-gradient(110deg,#14b981,#24c9a4)}.btn.yellow{background:linear-gradient(110deg,#ffc02c,#ff8b35);color:#392200}.btn.red{background:#53253f;border:1px solid #8b385c;box-shadow:none}.btn:disabled{opacity:.45;cursor:not-allowed}.auth-note,.subtle{font-size:12px;color:var(--muted);line-height:1.6}.error{color:#ff9db6;background:#4d1f3a;border:1px solid #783151;border-radius:11px;padding:10px 12px;font-size:12px}.success{color:#8ff5c7;background:#173e36;border:1px solid #24664f;border-radius:11px;padding:10px 12px;font-size:12px}.app-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:19px}.app-head h2{font-size:29px;line-height:1.12;margin:5px 0}.app-head p{color:var(--muted);margin:0;font-size:13px}.eyebrow{color:#ff83c6;font-size:10px;font-weight:950;letter-spacing:1.6px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 22px;padding:7px;background:#19172d;border:1px solid var(--line);border-radius:15px}.tab{border:0;background:transparent;color:#c9c1e6;border-radius:10px;padding:10px 13px;font-weight:850;font-size:12px}.tab.active{color:white;background:linear-gradient(120deg,#fa369f,#8a4cf0);box-shadow:0 5px 15px #9f3ac533}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}.stat{border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#272242,#201d37);padding:16px;display:flex;align-items:center;gap:12px}.stat-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;font-size:20px;background:#49264c}.stat strong{display:block;font-size:24px;line-height:1.1}.stat small{color:var(--muted);font-size:11px}.page{display:none}.page.active{display:block}.grid2{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:15px;align-items:start}.panel{min-width:0;border:1px solid var(--line);background:linear-gradient(145deg,#24203e,#1d1a34);border-radius:19px;padding:19px;box-shadow:0 5px 25px #07061226}.panel h3{margin:0 0 5px;font-size:17px}.panel .desc{color:var(--muted);font-size:12px;margin:0 0 15px}.stack{display:grid;gap:12px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.list{display:grid;gap:9px}.list-item{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #423b61;background:#272342;border-radius:13px}.list-emoji{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:11px;background:#3d2a58;font-size:16px}.list-body{flex:1;min-width:0}.list-body strong{display:block;overflow-wrap:anywhere}.list-body small{display:block;color:var(--muted);font-size:11px;line-height:1.6;overflow-wrap:anywhere}.list-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.mini{font-size:11px;padding:7px 9px;border-radius:9px;border:1px solid #594e7a;background:#332d50;color:#eee7ff;font-weight:800}.empty{padding:23px 15px;text-align:center;border:1px dashed #51466e;border-radius:13px;color:var(--muted);font-size:12px}.qcard{padding:14px;border:1px solid #4a416b;border-radius:15px;background:#211e39;display:grid;gap:10px}.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.qtop b{color:#ff9bd5}.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opt-edit{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:6px;background:#292443;padding:7px;border-radius:10px;border:1px solid #4b416b}.opt-edit input[type=radio]{accent-color:#31d8ab;width:17px;height:17px}.opt-edit input[type=text]{background:transparent;border:0;outline:0;color:#fff;width:100%;min-width:0;font-size:12px;padding:4px}.mode-preview{display:flex;gap:8px;flex-wrap:wrap}.mode-chip{font-size:11px;font-weight:850;border:1px solid #51476f;border-radius:10px;padding:8px 10px;background:#292443}.mode-chip strong{color:#ffbc32}.notice{padding:13px 14px;border:1px solid #51476f;background:#211e39;border-radius:13px;color:#cfc7e8;font-size:12px;line-height:1.65}.code{font-size:25px;font-weight:1000;letter-spacing:4px;color:#ffcc4d}.share-link{display:block;word-break:break-all;background:#151326;border:1px solid #4b416c;padding:10px;border-radius:9px;font-size:12px;color:#9bd0ff}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:530px}th,td{text-align:left;border-bottom:1px solid #40395d;padding:11px 9px;font-size:12px}th{color:#bbb2d9;text-transform:uppercase;font-size:10px;letter-spacing:.7px}td strong{color:#fff}.badge{display:inline-block;padding:4px 7px;border-radius:99px;font-size:10px;font-weight:900}.b-pink{background:#552343;color:#ffb8df}.b-blue{background:#173d61;color:#9fd6ff}.b-green{background:#174937;color:#a1f5d0}.b-yellow{background:#493718;color:#ffdb81}.helper{color:#a9a1c7;font-size:11px}.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:27px 0 10px;color:#8f87ae;font-size:11px}.panel-footer-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding:13px 16px;border:1px solid #3d375d;border-radius:13px;background:linear-gradient(100deg,#201b35,#1a263b);color:#9f96c0;font-size:11px}.panel-footer-bar a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#c7b9f7;font-weight:800;border:1px solid #51466f;background:#292342;border-radius:9px;padding:7px 10px}.panel-footer-bar a:hover{color:#fff;border-color:#9b66e8;background:#352b53}.loading{padding:17px;color:var(--muted);font-size:12px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:20;background:#292341;border:1px solid #5f4f86;color:#fff;border-radius:12px;padding:11px 15px;box-shadow:var(--shadow);font-size:12px;max-width:90vw}.hidden{display:none!important}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.app-head{align-items:flex-start;flex-direction:column}.wrap{padding:15px}.auth-shell{margin:4vh 0;padding:22px}.opts{grid-template-columns:1fr}.tab{flex:1}.brand h1{font-size:18px}.topbar{align-items:flex-start}.pill{display:none}}
+@media(max-width:420px){.stats{gap:7px}.stat{padding:11px;gap:8px}.stat strong{font-size:21px}.stat-icon{width:33px;height:33px}.panel{padding:14px}.btn{padding:10px 11px;font-size:12px}}
+
+/* Identitas visual KelasCerdas: navy, biru, cyan, putih, emas. */
+:root{--bg:#07152d;--panel:#12233d;--panel2:#193252;--line:#2b4568;--ink:#f4f8ff;--muted:#b7c8e0;--pink:#f6c445;--purple:#1d4ed8;--blue:#0ea5e9;--teal:#0fbaa7;--yellow:#f6c445;--red:#e85c68;--green:#29c48a;--shadow:0 18px 55px #0208178c}
+body{background:radial-gradient(ellipse at 8% 0%,#153c71 0,transparent 36%),radial-gradient(ellipse at 100% 18%,#064e68 0,transparent 28%),var(--bg)}
+.logo{background:none!important;box-shadow:none!important;object-fit:contain;border-radius:12px;padding:0;flex-shrink:0}
+.login-logo{display:block;width:min(100%,205px);height:auto;object-fit:contain;margin:0 auto 16px}
+.auth-shell{background:linear-gradient(145deg,#142b4a,#0d1d34);border-color:#2c4a70}
+.tabs{background:#0b1a31;border-color:#2a4366}.tab{color:#cad9ef}.tab.active{background:linear-gradient(120deg,#1d4ed8,#0891b2);box-shadow:0 5px 15px #0b66c544}
+.btn{background:linear-gradient(110deg,#2563eb,#0899c4);box-shadow:0 7px 18px #07598530}.btn.secondary{background:#1a2d49;border-color:#385577}.btn.blue{background:linear-gradient(110deg,#2563eb,#06a6d5)}.btn.green{background:linear-gradient(110deg,#109b72,#22bd88);color:#fff}.btn.yellow{background:linear-gradient(110deg,#f6c445,#eaa92c);color:#18253a}.btn.red{background:#542c38;border-color:#8b4351}
+.eyebrow{color:#f6d46d}.app-head .eyebrow{color:#f6d46d}.panel{background:linear-gradient(145deg,#132746,#0f2038);border-color:#2a4366}.stat{background:linear-gradient(145deg,#162b49,#102039);border-color:#2b4568}.qcard{background:#12223b;border-color:#345174}.opt-edit{background:#1b2e4b;border-color:#355276}.list-item{background:#142945;border-color:#2e4a6c}.list-emoji,.stat-icon{background:#203f68!important}.mini{background:#1c3150;border-color:#3d5d82;color:#e8f2ff}.mode-chip{background:#172c49;border-color:#355276}.mode-chip strong,.qtop b{color:#f6d46d}.code{color:#ffdc76}.share-link{background:#08172c;border-color:#2d4c70;color:#8fd7ff}.panel-footer-bar{background:linear-gradient(100deg,#112441,#102b40);border-color:#2d496b;color:#bdd0e9}.panel-footer-bar a{color:#f8d776;border-color:#3d5b80;background:#1a3150}.panel-footer-bar a:hover{border-color:#66b9e9;background:#203b60}.b-pink{background:#3b331d;color:#ffe29a}.error{background:#442532;border-color:#7e4052}.success{background:#123b35;border-color:#26735b}.input:focus{border-color:#60b8ef;box-shadow:0 0 0 3px #38bdf825}.input::placeholder{color:#90a5c2}
+@media(max-width:850px){.login-logo{width:min(100%,180px)}}
+
+/* Penyusunan soal lebih ringkas: dua kartu berdampingan dan pilihan fleksibel. */
+#page-quizzes .grid2{grid-template-columns:1fr}
+#question-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#question-editor .qcard{min-width:0}
+.question-config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#question-editor .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){#question-editor{grid-template-columns:1fr}}
+@media(max-width:430px){#question-editor .opts,.question-config{grid-template-columns:1fr}}
+
+/* Toggle modern untuk pengaturan tugas: mengikuti sakelar neon cyan pada referensi. */
+.setting-switch{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 10px;margin:8px 0;border:1px solid #29476a;border-radius:14px;background:linear-gradient(110deg,#142946,#10223b);cursor:pointer}
+.switch-copy{display:grid;gap:3px;min-width:0}
+.switch-copy strong{font-size:13px;color:#f4f8ff}
+.switch-copy small{font-size:11px;line-height:1.45;color:#a9bfda;font-weight:500}
+.switch-control{display:inline-flex;align-items:center;flex:none;position:relative}
+.switch-control input{position:absolute;width:1px;height:1px;opacity:0}
+.switch-track{width:58px;height:32px;display:inline-flex;align-items:center;padding:3px;border-radius:999px;background:#07152a;border:1px solid #395678;box-shadow:inset 0 2px 6px #020817aa;transition:background .2s,border-color .2s,box-shadow .2s}
+.switch-track:after{content:"";width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#e8f1ff,#8298b5);box-shadow:0 2px 6px #0008;transform:translateX(0);transition:transform .2s,background .2s}
+.switch-control input:checked+.switch-track{background:linear-gradient(100deg,#0878ed,#03c4ec);border-color:#25c9f4;box-shadow:0 0 17px #0aa9f366,inset 0 0 7px #8beaff55}
+.switch-control input:checked+.switch-track:after{transform:translateX(25px);background:linear-gradient(145deg,#fff,#d9f4ff);box-shadow:0 0 10px #b8f5ff}
+.switch-control input:focus-visible+.switch-track{outline:3px solid #f6c445;outline-offset:3px}
+.switch-subsettings{margin:0 0 10px 15px;padding-left:12px;border-left:2px solid #315b83}
+.switch-subsettings .setting-switch{background:#0e2038}
+.retry-setting{border-color:#315c81;background:linear-gradient(110deg,#102b48,#10283f)}
+@media(max-width:520px){.setting-switch{gap:10px;padding:11px 8px}.switch-track{width:54px}.switch-control input:checked+.switch-track:after{transform:translateX(21px)}}
+
+/* ==========================================================
+   Aksesibilitas KelasCerdas — sakelar seragam dan teks terbaca
+   ========================================================== */
+body{font-size:16px;line-height:1.6}
+button,input,select,textarea{font-size:15px}
+.field label{font-size:15px!important}
+small,.helper,.subtle,.auth-note,.desc,.app-head p,.brand p,.pill,.tab,
+.eyebrow,.mini,.mode-chip,.empty,.notice,.error,.success,.loading,.toast,
+.share-link,th,td,.badge,.foot,.panel-footer-bar,.stat small,.list-body small,
+.switch-copy strong,.switch-copy small{font-size:14px!important}
+.btn{font-size:15px!important}
+.tab{padding:11px 14px}
+.mini{padding:9px 11px;line-height:1.35}
+.badge{padding:5px 9px}
+.eyebrow{letter-spacing:1px}
+.panel .desc{line-height:1.55}
+.helper,.subtle,.auth-note,.notice,.error,.success{line-height:1.6}
+.slide-toggle{
+ appearance:none;-webkit-appearance:none;
+ position:relative;display:inline-block;vertical-align:middle;flex:none;
+ width:56px!important;height:32px!important;min-width:56px;
+ margin:0 7px 0 0;padding:0!important;border-radius:999px;
+ border:1px solid #426184;background:#07162b;
+ box-shadow:inset 0 2px 6px #020817aa;
+ cursor:pointer;outline:none;transition:background .2s,border-color .2s,box-shadow .2s;
+}
+.slide-toggle:before{
+ content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;
+ border-radius:50%;background:linear-gradient(145deg,#f4f8ff,#91a8c5);
+ box-shadow:0 2px 6px #0009;transition:transform .2s,background .2s;
+}
+.slide-toggle:checked{
+ background:linear-gradient(100deg,#0878ed,#03c4ec);
+ border-color:#25c9f4;box-shadow:0 0 15px #0aa9f366,inset 0 0 7px #8beaff55;
+}
+.slide-toggle:checked:before{
+ transform:translateX(24px);background:linear-gradient(145deg,#fff,#d9f4ff);
+ box-shadow:0 0 10px #b8f5ff;
+}
+.slide-toggle:focus-visible{outline:3px solid #f6c445;outline-offset:3px}
+.slide-toggle:disabled{opacity:.45;cursor:not-allowed}
+.qtop .slide-toggle{width:52px!important;height:30px!important;min-width:52px}
+.qtop .slide-toggle:before{width:22px;height:22px}
+.qtop .slide-toggle:checked:before{transform:translateX(22px)}
+.switch-copy strong{line-height:1.4}
+.switch-copy small{line-height:1.5}
+@media(max-width:520px){
+ body{font-size:16px}
+ .field label,button,input,select,textarea{font-size:15px}
+ .slide-toggle{width:54px!important;min-width:54px}
+ .slide-toggle:checked:before{transform:translateX(22px)}
+}
+
+
+/* ==========================================================
+   KARTU LOGIN — pratinjau dan cetak A4
+   ========================================================== */
+.divider-line{height:1px;background:#2b4568;margin:7px 0}
+.login-card-actions{margin:5px 0 14px}
+.login-card-preview{min-height:180px}
+.login-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.login-ticket{background:linear-gradient(145deg,#fff,#f3f7fc);color:#142b49;border:1.5px solid #1b3657;border-radius:13px;padding:16px;min-height:230px;display:flex;flex-direction:column;gap:13px;box-shadow:0 7px 18px #02081730;break-inside:avoid;page-break-inside:avoid}
+.login-ticket-head{display:grid;grid-template-columns:1fr;gap:4px;text-align:center;border-bottom:2px solid #203e60;padding:0 0 11px}
+.login-ticket-label{font-size:14px!important;font-weight:950;letter-spacing:1.5px;color:#1769a3}
+.login-ticket-kop{font-size:18px!important;font-weight:950;line-height:1.3;color:#132c4b;overflow-wrap:anywhere}
+.login-ticket-fields{display:grid;gap:11px;padding-top:2px}
+.login-ticket-row{display:grid;grid-template-columns:120px 10px minmax(0,1fr);gap:5px;align-items:start}
+.login-ticket-key{font-size:14px!important;font-weight:700;color:#4a5d75}
+.login-ticket-colon{font-size:15px;font-weight:700;color:#526882}
+.login-ticket-value{font-size:16px!important;font-weight:900;line-height:1.35;color:#102642;overflow-wrap:anywhere;word-break:break-word}
+.login-ticket-session{display:inline-flex;background:#e7f1fc;color:#174b7c;border:1px solid #bdd4ee;border-radius:7px;padding:3px 9px}
+.login-ticket-number{margin-top:auto;padding-top:8px;border-top:1px solid #d4dce7;color:#60738c;font-size:12px;text-align:right}
+@media(max-width:850px){.login-card-grid{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important;min-width:0!important}
+ body{font-size:12pt!important}
+ .wrap{max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
+ .topbar,.tabs,.app-head,.foot,.panel-footer-bar,#auth-panel,.toast{display:none!important}
+ #app-panel{display:block!important;margin:0!important;padding:0!important}
+ #app-panel>.page{display:none!important}
+ #page-login-cards.page{display:block!important;margin:0!important;padding:0!important}
+ #page-login-cards .grid2{display:block!important;margin:0!important;padding:0!important}
+ #page-login-cards #login-card-editor-panel{display:none!important}
+ #page-login-cards #login-card-preview-panel{display:block!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+ #page-login-cards .login-card-preview{display:block!important;min-height:0!important}
+ #page-login-cards .login-card-remove{display:none!important}
+ #page-login-cards .toolbar{display:none!important}
+ #page-login-cards .login-card-actions{display:none!important}
+ #page-login-cards .login-card-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4mm!important;align-items:stretch!important}
+ #page-login-cards .login-ticket{background:#fff!important;color:#111!important;border:1.3px solid #243b57!important;border-radius:2mm!important;box-shadow:none!important;padding:4mm!important;min-height:60mm!important;gap:3mm!important;break-inside:avoid!important;page-break-inside:avoid!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #page-login-cards .login-ticket-head{padding-bottom:2.5mm}
+ #page-login-cards .login-ticket-label{font-size:10pt!important}
+ #page-login-cards .login-ticket-kop{font-size:12pt!important}
+ #page-login-cards .login-ticket-fields{gap:2.7mm}
+ #page-login-cards .login-ticket-row{grid-template-columns:28mm 3mm minmax(0,1fr);gap:1mm}
+ #page-login-cards .login-ticket-key{font-size:9.5pt!important}
+ #page-login-cards .login-ticket-colon{font-size:10pt!important}
+ #page-login-cards .login-ticket-value{font-size:11pt!important}
+ #page-login-cards .login-ticket-number{font-size:8pt!important}
+}
+
+
+/* Pemilihan peserta Kartu Login dari database serta pengaturan sekolah/kegiatan. */
+.login-student-choice{background:#102641;border-color:#304e72}
+.login-student-choice .switch-copy strong{font-size:15px!important}
+.login-student-choice .switch-copy small{font-size:14px!important}
+.login-ticket-event{font-size:15px!important;font-weight:850;color:#1769a3;line-height:1.3;overflow-wrap:anywhere}
+#page-settings .panel{min-width:0}
+#page-login-cards .login-ticket{min-height:245px}
+#page-login-cards .login-ticket-row{grid-template-columns:122px 10px minmax(0,1fr)}
+@media print{
+ #page-login-cards .login-ticket-event{font-size:10pt!important}
+}
