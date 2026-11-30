@@ -28,6 +28,23 @@ body{background:radial-gradient(ellipse at 8% 0%,#153c71 0,transparent 36%),radi
 #question-editor .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:760px){#question-editor{grid-template-columns:1fr}}
 @media(max-width:430px){#question-editor .opts,.question-config{grid-template-columns:1fr}}
+
+/* Toggle modern untuk pengaturan tugas: mengikuti sakelar neon cyan pada referensi. */
+.setting-switch{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 10px;margin:8px 0;border:1px solid #29476a;border-radius:14px;background:linear-gradient(110deg,#142946,#10223b);cursor:pointer}
+.switch-copy{display:grid;gap:3px;min-width:0}
+.switch-copy strong{font-size:13px;color:#f4f8ff}
+.switch-copy small{font-size:11px;line-height:1.45;color:#a9bfda;font-weight:500}
+.switch-control{display:inline-flex;align-items:center;flex:none;position:relative}
+.switch-control input{position:absolute;width:1px;height:1px;opacity:0}
+.switch-track{width:58px;height:32px;display:inline-flex;align-items:center;padding:3px;border-radius:999px;background:#07152a;border:1px solid #395678;box-shadow:inset 0 2px 6px #020817aa;transition:background .2s,border-color .2s,box-shadow .2s}
+.switch-track:after{content:"";width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#e8f1ff,#8298b5);box-shadow:0 2px 6px #0008;transform:translateX(0);transition:transform .2s,background .2s}
+.switch-control input:checked+.switch-track{background:linear-gradient(100deg,#0878ed,#03c4ec);border-color:#25c9f4;box-shadow:0 0 17px #0aa9f366,inset 0 0 7px #8beaff55}
+.switch-control input:checked+.switch-track:after{transform:translateX(25px);background:linear-gradient(145deg,#fff,#d9f4ff);box-shadow:0 0 10px #b8f5ff}
+.switch-control input:focus-visible+.switch-track{outline:3px solid #f6c445;outline-offset:3px}
+.switch-subsettings{margin:0 0 10px 15px;padding-left:12px;border-left:2px solid #315b83}
+.switch-subsettings .setting-switch{background:#0e2038}
+.retry-setting{border-color:#315c81;background:linear-gradient(110deg,#102b48,#10283f)}
+@media(max-width:520px){.setting-switch{gap:10px;padding:11px 8px}.switch-track{width:54px}.switch-control input:checked+.switch-track:after{transform:translateX(21px)}}
 </style>
 </head>
 <body>
@@ -51,10 +68,26 @@ body{background:radial-gradient(ellipse at 8% 0%,#153c71 0,transparent 36%),radi
 </section>
 <div id="question-editor" class="question-editor-grid"></div><div class="row"><button id="add-question" class="btn secondary" type="button">＋ Tambah soal</button><button id="cancel-quiz-edit" class="btn secondary hidden" type="button">Batal edit</button><button class="btn" type="submit">💾 Simpan kuis online</button></div></form></section><section class="panel"><div class="toolbar"><div><h3>📚 Bank kuis saya</h3><p class="desc" style="margin:3px 0 0">Kuis hasil unggah atau input manual tersimpan di sini. Tekan “Edit soal” untuk mengubahnya kapan saja.</p></div><button id="reload-quizzes" class="mini">↻</button></div><div id="quiz-list" class="list"><div class="empty">Belum ada kuis tersimpan.</div></div></section></div></section>
 <section id="page-assignments" class="page"><div class="grid2"><section class="panel"><h3>📝 Buat tugas atau kuis langsung</h3><p class="desc">Pilih mode di sini. Siswa tidak memiliki pengaturan untuk mengubah mode.</p><form id="assignment-form" class="stack"><div class="field"><label for="assignment-title">Nama tugas</label><input id="assignment-title" class="input" required maxlength="150" placeholder="Contoh: Latihan Matematika"></div><div class="field"><label for="assignment-class">Kelas tujuan</label><select id="assignment-class" class="input" required><option value="">Pilih kelas</option></select></div><div class="field"><label for="assignment-quiz">Pilih kuis</label><select id="assignment-quiz" class="input" required><option value="">Pilih kuis</option></select><small class="helper">Jumlah soal terlihat di setiap pilihan. Pastikan memilih kuis hasil unggahan yang ingin dibagikan kepada siswa.</small></div><div class="row"><div class="field"><label for="assignment-type">Jenis aktivitas</label><select id="assignment-type" class="input"><option value="homework">Tugas / PR</option><option value="live">Kuis langsung di kelas</option></select></div><div class="field"><label for="assignment-mode">Tampilan</label><select id="assignment-mode" class="input"><option value="standard">Mode Standar</option><option value="tka">Simulasi TKA</option></select></div></div><div class="field"><label style="display:flex;align-items:center;gap:9px"><input id="assignment-deadline-enabled" type="checkbox"> Aktifkan tenggat waktu</label><input id="assignment-due" class="input" type="datetime-local" disabled><small class="helper">Tidak dicentang berarti tugas tidak memiliki batas waktu.</small></div><section class="panel" style="padding:13px;background:#0d2038;border-color:#315578;box-shadow:none">
-<strong>🎓 Pengaturan hasil setelah siswa mengirim jawaban</strong>
-<label class="row" style="align-items:center;gap:8px;margin:10px 0 6px"><input id="assignment-show-correct" type="checkbox" checked> Tampilkan jawaban yang benar</label>
-<label class="row" style="align-items:center;gap:8px;margin:6px 0"><input id="assignment-show-explanations" type="checkbox" checked> Tampilkan pembahasan guru</label>
-<p class="helper" style="margin:7px 0 0">Pengaturan ini berlaku untuk semua siswa pada tugas ini. Kunci dan pembahasan yang disembunyikan tidak dikirim oleh server ke perangkat siswa.</p>
+<strong>🎓 Pengaturan hasil dan kesempatan siswa</strong>
+<label class="setting-switch">
+ <span class="switch-copy"><strong>Tampilkan hasil jawaban</strong><small>Siswa dapat melihat nilai dan telaah jawaban setelah mengirim.</small></span>
+ <span class="switch-control"><input id="assignment-show-results" type="checkbox" role="switch" aria-label="Tampilkan hasil jawaban kepada siswa" checked><span class="switch-track"></span></span>
+</label>
+<div class="switch-subsettings">
+ <label class="setting-switch">
+  <span class="switch-copy"><strong>Tampilkan jawaban yang benar</strong><small>Menunjukkan kunci jawaban setelah pengerjaan.</small></span>
+  <span class="switch-control"><input id="assignment-show-correct" type="checkbox" role="switch" aria-label="Tampilkan jawaban yang benar" checked><span class="switch-track"></span></span>
+ </label>
+ <label class="setting-switch">
+  <span class="switch-copy"><strong>Tampilkan pembahasan guru</strong><small>Menampilkan penjelasan untuk setiap soal.</small></span>
+  <span class="switch-control"><input id="assignment-show-explanations" type="checkbox" role="switch" aria-label="Tampilkan pembahasan guru" checked><span class="switch-track"></span></span>
+ </label>
+</div>
+<label class="setting-switch retry-setting">
+ <span class="switch-copy"><strong>Izinkan siswa mengerjakan ulang</strong><small>Aktif: siswa dapat mengirim percobaan baru. Nonaktif: hanya satu kali pengerjaan.</small></span>
+ <span class="switch-control"><input id="assignment-allow-retry" type="checkbox" role="switch" aria-label="Izinkan siswa mengerjakan ulang"><span class="switch-track"></span></span>
+</label>
+<p class="helper" style="margin:9px 0 0">Pengaturan ini berlaku untuk semua siswa pada tugas. Nilai tetap tersimpan dan dapat dilihat guru meskipun hasil disembunyikan dari siswa.</p>
 </section>
 <div class="field"><label for="assignment-instructions">Petunjuk siswa</label><textarea id="assignment-instructions" class="input" rows="3" maxlength="500" placeholder="Kerjakan sendiri dan periksa kembali jawaban."></textarea></div><div class="row"><button id="cancel-assignment-edit" class="btn secondary hidden" type="button">Batal edit</button><button id="save-assignment-btn" class="btn" type="submit">🚀 Buat tugas & kode siswa</button></div></form></section><section class="panel"><div class="toolbar"><div><h3>🔗 Tugas yang dibagikan</h3><p class="desc" style="margin:3px 0 0">Salin tautan dan kirim ke grup kelas.</p></div><button id="reload-assignments" class="mini">↻ Segarkan</button></div><div id="assignment-list" class="list"><div class="empty">Belum ada tugas dibuat.</div></div><div id="share-notice" class="notice hidden" style="margin-top:14px"></div></section></div></section>
 <section id="page-results" class="page"><section class="panel"><div class="toolbar"><div><h3>🏆 Hasil pengerjaan siswa</h3><p class="desc" style="margin:3px 0 0">Nilai dikumpulkan dari perangkat siswa dan tersimpan online.</p></div><button id="reload-results" class="btn blue">↻ Muat ulang hasil</button></div><div class="table-wrap"><table><thead><tr><th>Nama siswa</th><th>Tugas</th><th>Kelas</th><th>Skor</th><th>Nilai</th><th>Waktu selesai</th></tr></thead><tbody id="results-body"><tr><td colspan="6" class="subtle">Belum ada hasil.</td></tr></tbody></table></div></section></section>
@@ -152,7 +185,7 @@ function renderAssignmentSelectors(){
 function renderAssignments(){
  const list=$('assignment-list');
  if(!assignments.length){list.innerHTML='<div class="empty">Belum ada tugas. Buat kuis dan kelas terlebih dahulu.</div>';return}
- list.innerHTML=assignments.map(a=>{const url=shareUrl(a);return `<div class="list-item"><div class="list-emoji">${a.display_mode==='tka'?'🧾':'🎮'}</div><div class="list-body"><strong>${esc(a.title)}</strong><small>${esc(classes.find(c=>c.id===a.class_id)?.name||'Kelas')} · ${esc(quizzes.find(q=>q.id===a.quiz_id)?.title||'Kuis')} · ${Number(quizzes.find(q=>q.id===a.quiz_id)?.questions?.length)||0} soal<br>Mode ${a.display_mode==='tka'?'Simulasi TKA':'Standar'} · Tenggat: ${a.due_at?dateText(a.due_at):'Tanpa batas waktu'} · Kunci: ${a.show_correct_answers===false?'Disembunyikan':'Ditampilkan'} · Pembahasan: ${a.show_explanations===false?'Disembunyikan':'Ditampilkan'} · Status: ${a.is_active?'Aktif':'Diarsipkan'}</small><div class="mode-preview"><span class="badge ${a.display_mode==='tka'?'b-blue':'b-pink'}">${a.display_mode==='tka'?'SIMULASI TKA':'STANDAR'}</span><span class="badge b-yellow">Kode ${esc(a.code)}</span></div><a class="share-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a><div class="list-actions"><button class="mini" data-copy="${a.id}">📋 Salin tautan</button><button class="mini" data-copycode="${a.id}">Salin kode</button><button class="mini" data-editassignment="${a.id}">Edit</button><button class="mini" data-toggleassignment="${a.id}">${a.is_active?'Arsipkan':'Aktifkan'}</button><button class="mini" data-deleteassignment="${a.id}">Hapus</button></div></div></div>`}).join('');
+ list.innerHTML=assignments.map(a=>{const url=shareUrl(a);return `<div class="list-item"><div class="list-emoji">${a.display_mode==='tka'?'🧾':'🎮'}</div><div class="list-body"><strong>${esc(a.title)}</strong><small>${esc(classes.find(c=>c.id===a.class_id)?.name||'Kelas')} · ${esc(quizzes.find(q=>q.id===a.quiz_id)?.title||'Kuis')} · ${Number(quizzes.find(q=>q.id===a.quiz_id)?.questions?.length)||0} soal<br>Mode ${a.display_mode==='tka'?'Simulasi TKA':'Standar'} · Tenggat: ${a.due_at?dateText(a.due_at):'Tanpa batas waktu'} · Hasil siswa: ${a.show_results===false?'Disembunyikan':'Ditampilkan'} · Kunci: ${a.show_correct_answers===false?'Disembunyikan':'Ditampilkan'} · Pembahasan: ${a.show_explanations===false?'Disembunyikan':'Ditampilkan'} · Ulang: ${a.allow_retry===true?'Diizinkan':'Tidak diizinkan'} · Status: ${a.is_active?'Aktif':'Diarsipkan'}</small><div class="mode-preview"><span class="badge ${a.display_mode==='tka'?'b-blue':'b-pink'}">${a.display_mode==='tka'?'SIMULASI TKA':'STANDAR'}</span><span class="badge b-yellow">Kode ${esc(a.code)}</span></div><a class="share-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a><div class="list-actions"><button class="mini" data-copy="${a.id}">📋 Salin tautan</button><button class="mini" data-copycode="${a.id}">Salin kode</button><button class="mini" data-editassignment="${a.id}">Edit</button><button class="mini" data-toggleassignment="${a.id}">${a.is_active?'Arsipkan':'Aktifkan'}</button><button class="mini" data-deleteassignment="${a.id}">Hapus</button></div></div></div>`}).join('');
  list.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const a=assignments.find(x=>x.id===b.dataset.copy);await copyText(shareUrl(a));toast('Tautan tugas disalin.')});
  list.querySelectorAll('[data-copycode]').forEach(b=>b.onclick=async()=>{const a=assignments.find(x=>x.id===b.dataset.copycode);await copyText(a.code);toast('Kode tugas disalin.')});
  list.querySelectorAll('[data-editassignment]').forEach(b=>b.onclick=()=>editAssignment(b.dataset.editassignment));
@@ -393,8 +426,10 @@ function resetAssignmentForm(){
  editingAssignmentId=null;
  $('assignment-form').reset();
  $('assignment-deadline-enabled').checked=false;
+ $('assignment-show-results').checked=true;
  $('assignment-show-correct').checked=true;
  $('assignment-show-explanations').checked=true;
+ $('assignment-allow-retry').checked=false;
  $('assignment-due').value='';
  syncAssignmentDeadline();
  $('cancel-assignment-edit').classList.add('hidden');
@@ -409,8 +444,10 @@ function editAssignment(id){
  $('assignment-type').value=a.activity_type||'homework';
  $('assignment-mode').value=a.display_mode||'standard';
  $('assignment-instructions').value=a.instructions||'';
+ $('assignment-show-results').checked=a.show_results!==false;
  $('assignment-show-correct').checked=a.show_correct_answers!==false;
  $('assignment-show-explanations').checked=a.show_explanations!==false;
+ $('assignment-allow-retry').checked=a.allow_retry===true;
  $('assignment-deadline-enabled').checked=Boolean(a.due_at);
  $('assignment-due').value=a.due_at?toLocalDateTimeValue(a.due_at):'';
  syncAssignmentDeadline();
@@ -462,7 +499,7 @@ async function createAssignment(e){
    due_at=localDateTimeToIso(value);
    if(new Date(due_at).getTime()<=Date.now())return toast('Tenggat harus berada di masa mendatang. Pilih waktu yang masih akan datang.');
   }
-  const payload={title,class_id,quiz_id,activity_type:$('assignment-type').value,display_mode:$('assignment-mode').value,instructions:$('assignment-instructions').value.trim(),due_at,show_correct_answers:$('assignment-show-correct').checked,show_explanations:$('assignment-show-explanations').checked};
+  const payload={title,class_id,quiz_id,activity_type:$('assignment-type').value,display_mode:$('assignment-mode').value,instructions:$('assignment-instructions').value.trim(),due_at,show_results:$('assignment-show-results').checked,show_correct_answers:$('assignment-show-correct').checked,show_explanations:$('assignment-show-explanations').checked,allow_retry:$('assignment-allow-retry').checked};
   const wasEditing=Boolean(editingAssignmentId);
   let saved=null;
   if(wasEditing){
