@@ -54,6 +54,12 @@ async function lookup(e){
       if(!Array.isArray(pendingActivity.student_names)||!pendingActivity.student_names.includes(name)){
         setMessage('Nama tidak sesuai daftar kelas. Silakan pilih nama yang tersedia.');return
       }
+      const {data:canAttempt,error:attemptError}=await db.rpc('can_student_attempt',{p_code:code,p_student_name:name});
+      if(attemptError)throw attemptError;
+      if(canAttempt!==true){
+        setMessage('Kamu sudah mengerjakan tugas ini. Guru belum mengizinkan pengerjaan ulang. Hubungi guru jika perlu mengulang.');
+        return
+      }
       activity=pendingActivity;
       activity.studentName=name;
       answers=Array(activity.questions.length).fill(null);
@@ -62,7 +68,7 @@ async function lookup(e){
       $('activity-mode').textContent=modeTka()?'SIMULASI TKA':'MODE STANDAR';
       $('activity-mode').classList.toggle('tka',modeTka());
       $('activity-title').textContent=activity.title||activity.quiz_title||'Kuis';
-      $('activity-subtitle').textContent=`${activity.class_name||'Kelas'} · ${activity.questions.length} soal · Kode ${activity.code}`;
+      $('activity-subtitle').textContent=`${activity.class_name||'Kelas'} · ${activity.questions.length} soal · Kode ${activity.code} · Pengulangan: ${activity.allow_retry?'Diizinkan':'Tidak diizinkan'}`;
       $('activity-instructions').textContent=activity.instructions||'Baca setiap pertanyaan dengan teliti. Nilai ditampilkan setelah jawaban dikirim.';
       $('begin-btn').textContent=modeTka()?'Mulai simulasi TKA →':'Mulai kuis →';
       showOnly('intro-card');
@@ -150,7 +156,26 @@ function renderQuestion(){
 }
 function next(){if(!isAnswered(idx)){errorBox(activity.questions[idx]?.answer_type==='text'?'Isi jawaban singkat sebelum melanjutkan.':'Pilih satu jawaban sebelum melanjutkan.');return}if(idx<activity.questions.length-1){clearQuestionTimer();idx++;renderQuestion()}}
 async function submit(){clearQuestionTimer();if(!allAnswered()){errorBox('Masih ada pertanyaan yang belum dijawab.');return}const btn=$('submit-btn');btn.disabled=true;btn.textContent='Mengirim jawaban…';try{const {data,error}=await db.rpc('submit_public_activity',{p_code:activity.code,p_student_name:activity.studentName,p_answers:answers,p_attempt_token:attemptToken});if(error)throw error;if(!data?.saved)throw new Error('Database belum mengonfirmasi penyimpanan hasil.');showResult(data)}catch(e){errorBox('Jawaban belum terkirim: '+(e.message||'koneksi bermasalah')+'. Periksa koneksi lalu coba lagi.')}finally{btn.disabled=false;btn.textContent='Kirim jawaban ✓'}}
-function showResult(res){showOnly('result-card');const score=Number(res.score)||0,total=Number(res.total)||activity.questions.reduce((sum,q)=>sum+(Number(q.points)||1),0),percent=Number(res.percent)||0;$('result-emoji').textContent=percent>=90?'🏆':percent>=70?'🎉':'💪';$('result-title').textContent='Selesai, '+activity.studentName+'!';$('result-score').textContent=`${score}/${total} poin`;$('result-text').textContent=`Nilai kamu ${percent}/100. Terima kasih sudah mengerjakan ${activity.title||activity.quiz_title||'kuis'} dengan sungguh-sungguh.`;$('result-note').textContent=res.duplicate?'Hasil percobaan ini sebelumnya sudah tersimpan.':'Jawaban berhasil tersimpan di database online dan dapat dilihat guru.';renderReview(res.review||[])}
+function showResult(res){
+ showOnly('result-card');
+ const hidden=res?.results_hidden===true;
+ const score=Number(res.score)||0;
+ const total=Number(res.total)||activity.questions.reduce((sum,q)=>sum+(Number(q.points)||1),0);
+ const percent=Number(res.percent)||0;
+ $('result-emoji').textContent=hidden?'✅':percent>=90?'🏆':percent>=70?'🎉':'💪';
+ $('result-title').textContent=hidden?'Jawaban berhasil dikirim, '+activity.studentName+'!':'Selesai, '+activity.studentName+'!';
+ $('result-score').classList.toggle('hidden',hidden);
+ if(!hidden)$('result-score').textContent=`${score}/${total} poin`;
+ $('result-text').textContent=hidden
+  ?'Jawabanmu sudah tersimpan. Terima kasih telah mengerjakan '+(activity.title||activity.quiz_title||'tugas ini')+'.'
+  :`Nilai kamu ${percent}/100. Terima kasih sudah mengerjakan ${activity.title||activity.quiz_title||'kuis'} dengan sungguh-sungguh.`;
+ $('result-note').textContent=hidden
+  ?'Guru mengatur agar nilai dan hasil telaah jawaban tidak ditampilkan kepada siswa. Hasil tetap tersimpan dan dapat dilihat guru.'
+  :(res.duplicate?'Hasil percobaan ini sebelumnya sudah tersimpan.':'Jawaban berhasil tersimpan di database online dan dapat dilihat guru.');
+ if(hidden){$('review-panel').classList.add('hidden');$('review-list').innerHTML=''}
+ else{renderReview(res.review||[])}
+ $('retry-btn').classList.toggle('hidden',activity.allow_retry!==true);
+}
 function renderReview(items){
  const panel=$('review-panel'),list=$('review-list');list.innerHTML='';
  if(!Array.isArray(items)||!items.length){panel.classList.add('hidden');return}
