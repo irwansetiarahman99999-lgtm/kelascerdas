@@ -696,3 +696,87 @@
     display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin-top:10px!important
   }
 }
+
+
+/* Consistent full-width vertical layouts requested for remaining teacher sections */
+@media screen and (min-width:851px){
+  /* Login card: participant setup first, card preview below */
+  #page-login-cards>.grid2,
+  /* Main settings: school profile first, activity settings below */
+  #page-settings>.grid2,
+  /* Google Drive: connection first, archive details below */
+  #page-drive>.grid2,
+  /* Admin profile: form first, report preview below */
+  #page-profile>.grid2{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-flow:row!important;
+    align-items:stretch!important;
+    gap:16px!important;
+    width:100%!important;
+  }
+  #page-login-cards>.grid2>.panel,
+  #page-settings>.grid2>.panel,
+  #page-drive>.grid2>.panel,
+  #page-profile>.grid2>.panel{
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+  }
+  #page-login-cards #login-card-editor-panel,
+  #page-login-cards #login-card-preview-panel{
+    min-height:0!important;
+  }
+  #page-login-cards #login-card-student-list{
+    max-height:380px!important;
+    overflow-y:auto!important;
+  }
+  #page-drive .row{
+    flex-wrap:wrap!important;
+    align-items:center!important;
+  }
+  #page-drive .row>button{
+    flex:0 0 auto!important;
+  }
+  #page-settings #activity-type-form>.row{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+  }
+  #page-settings #activity-type-form>.row>button{
+    flex:0 1 260px!important;
+  }
+  #page-profile #profile-form>.row{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+  }
+  #page-profile #profile-form>.row>.field{
+    width:100%!important;
+    min-width:0!important;
+  }
+}
+@media screen and (max-width:850px){
+  #page-login-cards>.grid2,
+  #page-settings>.grid2,
+  #page-drive>.grid2,
+  #page-profile>.grid2{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+  }
+  #page-login-cards>.grid2>.panel,
+  #page-settings>.grid2>.panel,
+  #page-drive>.grid2>.panel,
+  #page-profile>.grid2>.panel{
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+  }
+  #page-profile #profile-form>.row{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
