@@ -780,3 +780,58 @@
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+
+/* Beranda: keep compact statistics, stack the main dashboard panels vertically */
+@media screen and (min-width:851px){
+  #page-dashboard>.grid2{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-flow:row!important;
+    align-items:stretch!important;
+    gap:16px!important;
+    width:100%!important;
+  }
+  #page-dashboard>.grid2>.panel{
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+  }
+  #page-dashboard>.stats{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:12px!important;
+    width:100%!important;
+  }
+  #page-dashboard .stack .btn{
+    width:100%!important;
+    justify-content:flex-start!important;
+    text-align:left!important;
+  }
+  #page-dashboard #recent-assignments .list-item{
+    display:flex!important;
+    align-items:center!important;
+    width:100%!important;
+    gap:12px!important;
+  }
+  #page-dashboard #recent-assignments .list-item>.list-body{
+    flex:1 1 auto!important;
+    min-width:0!important;
+  }
+  #page-dashboard #recent-assignments .list-item>button{
+    flex:0 0 auto!important;
+    margin-left:auto!important;
+    white-space:nowrap!important;
+  }
+}
+@media screen and (max-width:850px){
+  #page-dashboard>.grid2{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+  }
+  #page-dashboard>.stats{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
